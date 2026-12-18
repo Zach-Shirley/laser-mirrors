@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#05060d" />
+    <meta name="description" content="Laser Mirrors: place and turn mirrors to bounce glowing laser beams into matching targets. Grid puzzles, every one proven solvable." />
+    <meta property="og:title" content="Laser Mirrors" />
+    <meta property="og:description" content="Bend the light. Light every target." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>Laser Mirrors</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div class="hud" id="hud" hidden>
+      <button class="pill icon" id="pause" type="button" aria-label="Pause (Esc)">❚❚</button>
+      <div class="pill title"><span id="lvl-id"></span><b id="lvl-name"></b></div>
+      <div class="pill moves" id="moves" aria-label="Moves and par"></div>
+    </div>
+    <div class="hint" id="hint" role="status"></div>
+    <div class="dock" id="dock" hidden>
+      <div class="tray" id="tray"></div>
+      <div class="tools">
+        <button class="pill icon" id="undo" type="button" aria-label="Undo (Z)" title="Undo (Z)">↶</button>
+        <button class="pill icon" id="reset" type="button" aria-label="Reset (R)" title="Reset (R)">↻</button>
+        <button class="pill icon" id="hint-btn" type="button" aria-label="Hint (H)" title="Hint (H): caps this level at 2 stars">?</button>
+      </div>
+    </div>
+
+    <section class="overlay" id="menu">
+      <div class="panel">
+        <div class="logo-wrap"><div class="logo-beam"></div><h1 class="logo">Laser<span>Mirrors</span></h1></div>
+        <p class="tag">Bend the light. Light every target.</p>
+        <button class="btn primary" id="play" type="button">Play</button>
+        <button class="btn" id="levels-btn" type="button">Levels <span class="count" id="stars-total"></span></button>
+        <button class="btn" id="how-btn" type="button">How to play</button>
+        <div class="toggles">
+          <button class="chip" id="music-btn" type="button" aria-pressed="true">♪ Music</button>
+          <button class="chip" id="sfx-btn" type="button" aria-pressed="true">🔊 Sound</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay" id="levels" hidden>
+      <div class="panel wide">
+        <div class="row"><button class="btn small" id="levels-back" type="button">← Back</button><h2>Levels</h2></div>
+        <div class="tabs" id="world-tabs" role="tablist"></div>
+        <p class="sub" id="world-sub"></p>
+        <div class="level-grid" id="level-grid"></div>
+      </div>
+    </section>
+
+    <section class="overlay" id="how" hidden>
+      <div class="panel">
+        <h2>How to play</h2>
+        <ul class="how">
+          <li>Each <b>laser</b> fires a beam. Light every <b>target</b> with its own colour.</li>
+          <li><b>Tap</b> an empty tile to place a mirror ( / ). Tap it again to turn it ( \ ), and once more to take it back.</li>
+          <li><b>Walls</b> stop beams. <b>Dark crystals</b> must stay unlit: a beam that hits one spoils the level.</li>
+          <li><b>Splitters</b> reflect the beam and let it through at the same time.</li>
+          <li><b>Filters</b> only pass their own colours. A target needs exactly its colour: red and blue beams together make magenta.</li>
+          <li>Every tap is a move. Solve in <b>par</b> moves or fewer for ★★★. A hint shows one good move but caps the level at ★★.</li>
+          <li>Keys: arrows or WASD move the cursor, <kbd>Space</kbd> taps, <kbd>1</kbd>/<kbd>2</kbd> pick a piece, <kbd>Z</kbd> undo, <kbd>R</kbd> reset, <kbd>H</kbd> hint, <kbd>Esc</kbd> pause.</li>
+        </ul>
+        <button class="btn primary" id="how-close" type="button">Got it</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="paused" hidden>
+      <div class="panel">
+        <h2>Paused</h2>
+        <button class="btn primary" id="resume" type="button">Resume</button>
+        <button class="btn" id="restart" type="button">Reset level</button>
+        <button class="btn" id="to-levels" type="button">Levels</button>
+        <div class="toggles">
+          <button class="chip" id="music-btn2" type="button" aria-pressed="true">♪ Music</button>
+          <button class="chip" id="sfx-btn2" type="button" aria-pressed="true">🔊 Sound</button>
+        </div>
+        <button class="btn small ghost" id="quit" type="button">Main menu</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="end" hidden>
+      <div class="panel">
+        <h2 id="end-title">Lit!</h2>
+        <div class="end-stars" id="end-stars"></div>
+        <p class="end-text" id="end-text"></p>
+        <button class="btn primary" id="end-next" type="button">Next level</button>
+        <div class="row2"><button class="btn" id="end-replay" type="button">Replay</button><button class="btn" id="end-levels" type="button">Levels</button></div>
+      </div>
+    </section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
