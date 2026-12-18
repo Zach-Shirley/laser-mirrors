@@ -47,6 +47,14 @@ export function solve(lv: Level, opts: { maxCost?: number; maxNodes?: number; co
         if (dfs(nb, cost + 1)) return true;
         path.pop();
       }
+      // slide a rail mirror to its next stop
+      for (let i = 0; i < (lv.movers ?? []).length; i++) {
+        const m = lv.movers![i], c = m.cells[b.mpos[i]];
+        const nb = cloneBoard(b); nb.mpos[i] = (nb.mpos[i] + 1) % m.cells.length;
+        path.push({ k: key(lv, c.x, c.y), t: 'turn', o: 0 });
+        if (dfs(nb, cost + 1)) return true;
+        path.pop();
+      }
       for (const k of tr.pathCells) {
         if (b.placed.has(k)) continue;
         const x = k % lv.w, y = (k / lv.w) | 0;

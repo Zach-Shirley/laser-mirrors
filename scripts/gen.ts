@@ -14,7 +14,7 @@ const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7ffffff
 const ri = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
 const pick = <T>(a: T[]) => a[Math.floor(rnd() * a.length)];
 
-export interface Tier { w: [number, number]; h: [number, number]; walls: [number, number]; emitters: [number, number]; pieces: [number, number]; split: [number, number]; crystals: [number, number]; filters: [number, number]; colors: boolean; spare: number; portals?: number; rot?: [number, number] }
+export interface Tier { w: [number, number]; h: [number, number]; walls: [number, number]; emitters: [number, number]; pieces: [number, number]; split: [number, number]; crystals: [number, number]; filters: [number, number]; colors: boolean; spare: number; portals?: number; rot?: [number, number]; prisms?: [number, number]; movers?: [number, number] }
 
 function candidate(id: string, T: Tier): Level | null {
   const w = ri(...T.w), h = ri(...T.h);
@@ -44,6 +44,10 @@ function candidate(id: string, T: Tier): Level | null {
     lv.fixed = [];
     for (let i = 0, n = ri(...T.rot); i < n; i++) { const c = free(); if (c) { used.add(c.y * w + c.x); lv.fixed.push({ ...c, t: 'mirror', o: ri(0, 1) as 0 | 1, rot: true }); } }
   }
+  if (T.prisms) {
+    lv.prisms = [];
+    for (let i = 0, n = ri(...T.prisms); i < n; i++) { const c = free(); if (c) { used.add(c.y * w + c.x); lv.prisms.push(c); } }
+  }
   // build a solution
   const k = ri(...T.pieces), ns = Math.min(k, ri(...T.split));
   const plan: PieceType[] = [...Array(ns).fill('split'), ...Array(k - ns).fill('mirror')];
@@ -52,6 +56,26 @@ function candidate(id: string, T: Tier): Level | null {
   const b = newBoard(lv);
   // turn some rotatable pieces as part of the solution
   for (const f of lv.fixed ?? []) if (rnd() < 0.6) b.turned.add(key(lv, f.x, f.y));
+  // rails: each one is laid across a beam, so its solution stop is lit; the mirror starts at another stop
+  if (T.movers) {
+    lv.movers = []; const mpos: number[] = [];
+    for (let i = 0, n = ri(...T.movers); i < n; i++) {
+      const tl: Level = JSON.parse(JSON.stringify(lv)), tb = newBoard(tl); tb.mpos = [...mpos];
+      const okc = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && !used.has(y * w + x) && placeable(tl, x, y);
+      const path = [...trace(tb).pathCells].filter(c => okc(c % w, (c / w) | 0));
+      if (!path.length) break;
+      const c0 = pick(path), cx0 = c0 % w, cy0 = (c0 / w) | 0, d = ri(0, 3) as Dir;
+      const back: Cell[] = [], fwd: Cell[] = [];
+      for (let j = 1, nb = ri(1, 2); j <= nb; j++) { const x = cx0 - DX[d] * j, y = cy0 - DY[d] * j; if (!okc(x, y)) break; back.unshift({ x, y }); }
+      for (let j = 1, nf = ri(0, 1); j <= nf; j++) { const x = cx0 + DX[d] * j, y = cy0 + DY[d] * j; if (!okc(x, y)) break; fwd.push({ x, y }); }
+      if (!back.length) continue;
+      const cells = [...back, { x: cx0, y: cy0 }, ...fwd];
+      for (const q of cells) used.add(q.y * w + q.x);
+      lv.movers.push({ cells, t: rnd() < 0.25 ? 'split' : 'mirror', o: ri(0, 1) as 0 | 1 }); mpos.push(back.length);
+    }
+    if (!lv.movers.length) return null;
+    b.mpos = mpos;
+  }
   for (const t of plan.sort(() => rnd() - 0.5)) {
     const tr = trace(b);
     const cells = [...tr.pathCells].filter(c => !b.placed.has(c) && placeable(lv, c % w, (c / w) | 0));
@@ -60,6 +84,7 @@ function candidate(id: string, T: Tier): Level | null {
   }
   const tr = trace(b);
   if ([...b.placed.keys()].some(c => !tr.hitPieces.has(c))) return null;
+  if ((lv.movers ?? []).some((m, i) => !tr.hitPieces.has(key(lv, m.cells[b.mpos[i]].x, m.cells[b.mpos[i]].y)))) return null;
   // beam ends -> targets
   const ends = new Map<number, number>();
   for (const sg of tr.segs) {
@@ -77,7 +102,7 @@ function candidate(id: string, T: Tier): Level | null {
   statics(lv); // (cache is keyed by object; rebuilt below)
   const fresh = (): Level => JSON.parse(JSON.stringify(lv));
   let L = fresh();
-  const b2 = newBoard(L); for (const [kk, p] of b.placed) b2.placed.set(kk, p); for (const t of b.turned) b2.turned.add(t);
+  const b2 = newBoard(L); for (const [kk, p] of b.placed) b2.placed.set(kk, p); for (const t of b.turned) b2.turned.add(t); b2.mpos = [...b.mpos];
   if (!solved(b2)) return null;
   // crystals: on cells the beams cross on the empty board but not in the solution
   const nc = ri(...T.crystals);
@@ -106,6 +131,8 @@ const NAMES = [
   ['Tint', 'Red Shift', 'Blend', 'Stained Glass', 'Magenta', 'Cyan Bloom', 'Sunset', 'Colour Wheel', 'Kaleidoscope', 'Aurora', 'Spectrum', 'Dusk', 'Neon', 'Rainbow Lock'],
   ['Wormhole', 'Doorways', 'Fold', 'Elsewhere', 'Blink', 'Loopback', 'Rift', 'Shortcut', 'Far Side', 'Gateway', 'Tunnel', 'Relay'],
   ['Pivot', 'Turnstile', 'Weathervane', 'Compass', 'Hinge', 'Swivel', 'Clockwork', 'Tumbler', 'Windmill', 'Gyro', 'Carousel', 'Orrery'],
+  ['Refraction', 'Rainbow', 'Triad', 'Unweave', 'Daybreak', 'Splinter', 'Fanfare', 'Chroma', 'Iris', 'Spectral Knot', 'Bloom', 'Halo'],
+  ['Slider', 'Shuttle', 'Railway', 'Tram', 'Piston', 'Glide', 'Conveyor', 'Funicular', 'Switchyard', 'Grand Central', 'Monorail', 'Junction'],
 ];
 
 // tiers per world, from easiest to hardest; candidates are drawn from all tiers, then picked by score
@@ -116,6 +143,8 @@ const TIERS: Tier[][] = [
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], colors: true, filters: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], colors: true, filters: [1, 2], emitters: [1, 2] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 4], split: [0, 1], colors: true, filters: [1, 3], emitters: [2, 2], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [1, 2], colors: true, filters: [2, 3], emitters: [2, 3], crystals: [0, 2], walls: [0.08, 0.16] }],
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], portals: 1 }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], portals: 1, crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 4], split: [0, 1], portals: 2, crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [1, 1], portals: 2, crystals: [1, 3], emitters: [1, 2], colors: true, filters: [0, 1], walls: [0.08, 0.14] }],
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [0, 1], rot: [1, 2] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [1, 2], rot: [2, 3], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 3], split: [0, 1], rot: [2, 4], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], split: [1, 1], rot: [3, 5], crystals: [1, 3], emitters: [1, 2], portals: 1, walls: [0.06, 0.12] }],
+  [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], prisms: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], prisms: [1, 1], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], prisms: [1, 2], colors: true, filters: [0, 1], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [0, 1], prisms: [1, 2], crystals: [1, 3], emitters: [1, 2], walls: [0.08, 0.14] }],
+  [{ ...T0, w: [5, 6], h: [6, 7], pieces: [0, 1], movers: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [1, 2], movers: [1, 2], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 3], movers: [2, 2], rot: [0, 1], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], split: [0, 1], movers: [2, 3], crystals: [1, 3], emitters: [1, 2], prisms: [0, 1], walls: [0.06, 0.12] }],
 ];
 const PER = 10;
 
@@ -133,6 +162,8 @@ export function build(worlds = TIERS.length, per = PER) {
       if (wi === 2 && !(lv.filters?.length && lv.targets.some(t => t.c !== 7))) continue;
       if (wi === 3 && !lv.portals?.length) continue;
       if (wi === 4 && !lv.fixed?.length) continue;
+      if (wi === 5 && !lv.prisms?.length) continue;
+      if (wi === 6 && !lv.movers?.length) continue;
       let m; try { m = measure(lv); } catch { continue; }
       if (!m || m.par < 1) continue;
       // the world's own mechanic must be part of the par solution
@@ -142,7 +173,9 @@ export function build(worlds = TIERS.length, per = PER) {
         const ok = wi === 1 ? [...sb.placed.values()].some(p => p.t === 'split')
           : wi === 2 ? cells.some(k => S.filter[k] >= 0)
           : wi === 3 ? cells.some(k => S.portal[k] >= 0)
-          : sb.turned.size > 0;
+          : wi === 4 ? sb.turned.size > 0
+          : wi === 5 ? cells.some(k => S.prism[k] >= 0) && lv.targets.some(t => t.c !== 7)
+          : sb.mpos.some(p => p > 0);
         if (!ok) continue;
       }
       // the world's own mechanic must matter: dropping it must make the level unsolvable or costlier

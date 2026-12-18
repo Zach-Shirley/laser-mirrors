@@ -1,5 +1,5 @@
 import './style.css';
-import { newBoard, cloneBoard, trace, solved, apply, tapMove, usedCount, key, type Board, type Level, type Move, type PieceType, type Trace } from './engine';
+import { statics, newBoard, cloneBoard, trace, solved, apply, tapMove, usedCount, key, type Board, type Level, type Move, type PieceType, type Trace } from './engine';
 import { solve } from './solver';
 import { Renderer, COLOR_NAME } from './render';
 import { WORLDS, PER_WORLD } from './worlds';
@@ -151,7 +151,7 @@ function useHint() {
   const turns = lv.sol.filter(m => m.k === 'turn' && !lv.sol.some(p => p.k === 'place' && p.x === m.x && p.y === m.y)).map(m => key(lv, m.x, m.y));
   const agrees = [...board.placed].every(([k, p]) => want.get(k)?.t === p.t && (p.o === 0 || want.get(k)!.o === 1));
   const turnedOk = [...board.turned].every(k => turns.includes(k));
-  if (agrees && turnedOk) {
+  if (agrees && turnedOk && !lv.movers?.length) {
     for (const [k, w] of want) {
       const p = board.placed.get(k), x = k % lv.w, y = (k / lv.w) | 0;
       if (!p) { rnd.hintCell = { x, y, ghost: w.o }; sel = w.t; buildTray(); hint(`Place a ${w.t === 'split' ? 'splitter' : 'mirror'} here${w.o ? ', then tap it once more to turn it' : ''}.`); return; }
@@ -167,7 +167,7 @@ function useHint() {
     const m = r.sol[0];
     const turnNext = r.sol[1]?.k === 'turn' && r.sol[1].x === m.x && r.sol[1].y === m.y;
     if (m.k === 'place') { rnd.hintCell = { x: m.x, y: m.y, ghost: turnNext ? 1 : 0 }; sel = m.t; buildTray(); hint(`Place a ${m.t === 'split' ? 'splitter' : 'mirror'} here${turnNext ? ', then tap it once to turn it' : ''}.`); }
-    else { rnd.hintCell = { x: m.x, y: m.y, ghost: -1 }; hint('Tap the highlighted piece to turn it.'); }
+    else { rnd.hintCell = { x: m.x, y: m.y, ghost: -1 }; hint(board.lv.movers?.length && statics(board.lv).rail[key(board.lv, m.x, m.y)] >= 0 ? 'Tap the highlighted mirror to slide it along its rail.' : 'Tap the highlighted piece to turn it.'); }
     return;
   }
   // stuck: point at a placed piece that the par solution doesn't use

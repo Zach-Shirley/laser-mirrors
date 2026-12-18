@@ -2,11 +2,11 @@
 
 **Bend the light. Light every target.**
 
-Laser Mirrors is a grid puzzle game for phone and desktop. Lasers fire glowing beams across a board of walls and dark crystals. Place and turn mirrors to steer every beam into a target of its own colour. Later worlds add splitters that send a beam two ways, colour filters whose beams mix at the targets, wormholes and brass mirrors that turn in place.
+Laser Mirrors is a grid puzzle game for phone and desktop. Lasers fire glowing beams across a board of walls and dark crystals. Place and turn mirrors to steer every beam into a target of its own colour. Later worlds add splitters that send a beam two ways, colour filters whose beams mix at the targets, wormholes, brass mirrors that turn in place, prisms that split white light into colours, and mirrors that slide on rails.
 
 **Play it:** https://zach-shirley.github.io/laser-mirrors/
 
-**Status:** v1.1. 50 levels in 5 worlds. Every level is proven solvable by an exact solver, which also sets its par.
+**Status:** v1.2. 70 levels in 7 worlds. Every level is proven solvable by an exact solver, which also sets its par.
 
 ## How to play
 
@@ -17,6 +17,8 @@ Laser Mirrors is a grid puzzle game for phone and desktop. Lasers fire glowing b
 - Every tap is a move. Solve in **par** or fewer for three stars; up to two over par earns two. A **hint** shows one good move but caps that level at two stars.
 - **Wormholes** come in pairs: a beam that enters one ring leaves its twin, heading the same way.
 - **Brass mirrors** can't be moved, but a tap turns them (one move).
+- **Prisms** split white light: red goes straight on, green turns right, blue turns left.
+- Mirrors on a **rail** slide to the next stop when tapped, and wrap back to the first.
 - **Undo** (`Z`) and **reset** (`R`) are always there. Keyboard: arrows or WASD move a cursor, `Space` taps, `1`/`2` pick a piece, `H` hint, `Esc` pause.
 
 | World | Levels | New idea |
@@ -26,13 +28,15 @@ Laser Mirrors is a grid puzzle game for phone and desktop. Lasers fire glowing b
 | Spectrum | 3-1 to 3-10 | colour filters and mixing |
 | Wormholes | 4-1 to 4-10 | linked portal rings |
 | Clockwork | 5-1 to 5-10 | brass mirrors that turn in place |
+| Prism | 6-1 to 6-10 | prisms split white light |
+| Rail Yard | 7-1 to 7-10 | mirrors that slide on rails |
 
 Progress is saved in the browser (`localStorage`, key `laser-mirrors.v1`).
 
 ## How the levels are made and checked
 
 - `src/engine.ts` traces beams cell by cell (with loop detection). `src/solver.ts` finds the fewest taps that solve a level by iterative deepening on tap cost. It only tries pieces on cells a beam already crosses, which is complete: in a minimal solution every piece is hit by a beam, and the pieces can be placed in the order the beams reach them.
-- `scripts/gen.ts` builds candidates backwards from a solution (walls and lasers first, then pieces on beam cells, then targets where the beams end; crystals go on cells a naive beam would cross). Each candidate is solved exactly. Its difficulty score combines search size, par and how many different par answers exist (fewer answers is harder). A candidate only counts for a world if that world's mechanic is part of its par solution (a splitter placed, a filter or wormhole crossed, a brass mirror turned). Each world takes 10 candidates spread evenly from easiest to hardest by that score, so difficulty ramps by measurement. The same seed always gives the same levels.
+- `scripts/gen.ts` builds candidates backwards from a solution (walls and lasers first, then pieces on beam cells, then targets where the beams end; crystals go on cells a naive beam would cross). Each candidate is solved exactly. Its difficulty score combines search size, par and how many different par answers exist (fewer answers is harder). A candidate only counts for a world if that world's mechanic is part of its par solution (a splitter placed, a filter or wormhole crossed, a brass mirror turned, a prism crossed with a coloured target, a rail mirror moved). Each world takes 10 candidates spread evenly from easiest to hardest by that score, so difficulty ramps by measurement. The same seed always gives the same levels.
 - The tests replay every stored solution in exactly par taps, and re-run the solver to prove par cannot be beaten.
 - `scripts/play.cjs` plays every level through the real UI with taps (Playwright, muted).
 
@@ -43,7 +47,7 @@ npm install
 npm run dev        # http://127.0.0.1:5471
 npm test
 npm run build
-npm run gen -- 5   # regenerate src/levels.json (5 worlds)
+npm run gen -- 7   # regenerate src/levels.json (7 worlds)
 ```
 
 `BASE_PATH=/play/laser-mirrors/ npm run build` builds for a sub-path.

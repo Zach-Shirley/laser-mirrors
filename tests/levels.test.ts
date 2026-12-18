@@ -59,6 +59,19 @@ describe('engine', () => {
     const t = trace(newBoard(l3));
     expect(t.lit[0]).toBe(5);
   });
+  it('a prism splits white: red straight, green right, blue left', () => {
+    const l5: Level = { ...lv, emitters: [{ x: 0, y: 2, d: 0, c: 7 }], prisms: [{ x: 2, y: 2 }], targets: [{ x: 4, y: 2, c: 1 }, { x: 2, y: 4, c: 2 }, { x: 2, y: 0, c: 4 }], inv: {} };
+    expect(solved(newBoard(l5))).toBe(true);
+  });
+  it('a rail mirror slides to its next stop and wraps round', () => {
+    const l6: Level = { ...lv, movers: [{ cells: [{ x: 1, y: 2 }, { x: 2, y: 2 }, { x: 3, y: 2 }], t: 'mirror', o: 0 }], inv: {} };
+    const b = newBoard(l6);
+    expect(solved(b)).toBe(false);
+    expect(tapMove(b, 2, 2, null)).toBeNull();
+    apply(b, tapMove(b, 1, 2, null)!); expect(b.mpos[0]).toBe(1); expect(solved(b)).toBe(true);
+    apply(b, { k: 'turn', x: 2, y: 2 }); apply(b, { k: 'turn', x: 3, y: 2 }); expect(b.mpos[0]).toBe(0);
+    expect(solve(l6)?.par).toBe(1);
+  });
   it('a looping beam terminates', () => {
     const l4: Level = { ...lv, w: 3, h: 3, emitters: [{ x: 0, y: 0, d: 0, c: 7 }], targets: [{ x: 2, y: 2, c: 7 }], fixed: [{ x: 1, y: 0, t: 'mirror', o: 1 }, { x: 1, y: 1, t: 'mirror', o: 1 }], inv: {} };
     expect(() => trace(newBoard(l4))).not.toThrow();

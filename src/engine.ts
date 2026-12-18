@@ -16,6 +16,7 @@ export interface Fixed { x: number; y: number; t: PieceType; o: 0 | 1; rot?: boo
 export interface Filter { x: number; y: number; c: number }
 export interface Portal { x: number; y: number; p: number } // two cells with the same p form a pair
 export interface Cell { x: number; y: number }
+export interface Mover { cells: Cell[]; t: PieceType; o: 0 | 1 } // a mirror on a rail: a tap slides it to the next stop (it wraps round)
 
 export interface Level {
   id: string;
@@ -28,6 +29,8 @@ export interface Level {
   filters?: Filter[];
   crystals?: Cell[];   // dark crystals: must stay unlit
   portals?: Portal[];
+  prisms?: Cell[];     // split light into its colours: red straight on, green turns right, blue turns left
+  movers?: Mover[];
   inv: Partial<Record<PieceType, number>>;
   par: number;
   sol: Move[];         // a par solution, proven by the solver
@@ -43,21 +46,22 @@ export interface Board {
   lv: Level;
   placed: Map<number, Placed>;    // key y*w+x
   turned: Set<number>;            // fixed rotatable pieces that were turned (orientation flipped)
+  mpos: number[];                 // stop index of each rail mirror
 }
 
 export const key = (lv: Level, x: number, y: number) => y * lv.w + x;
-export const newBoard = (lv: Level): Board => ({ lv, placed: new Map(), turned: new Set() });
-export const cloneBoard = (b: Board): Board => ({ lv: b.lv, placed: new Map(b.placed), turned: new Set(b.turned) });
+export const newBoard = (lv: Level): Board => ({ lv, placed: new Map(), turned: new Set(), mpos: (lv.movers ?? []).map(() => 0) });
+export const cloneBoard = (b: Board): Board => ({ lv: b.lv, placed: new Map(b.placed), turned: new Set(b.turned), mpos: [...b.mpos] });
 
 export interface Statics {
-  wall: Uint8Array; target: Int16Array; emitter: Int16Array; fixed: Int16Array; filter: Int16Array; crystal: Int16Array; portal: Int16Array;
+  wall: Uint8Array; target: Int16Array; emitter: Int16Array; fixed: Int16Array; filter: Int16Array; crystal: Int16Array; portal: Int16Array; prism: Int16Array; rail: Int16Array;
 }
 const cache = new WeakMap<Level, Statics>();
 export function statics(lv: Level): Statics {
   let s = cache.get(lv);
   if (s) return s;
   const n = lv.w * lv.h, mk = () => new Int16Array(n).fill(-1);
-  s = { wall: new Uint8Array(n), target: mk(), emitter: mk(), fixed: mk(), filter: mk(), crystal: mk(), portal: mk() };
+  s = { wall: new Uint8Array(n), target: mk(), emitter: mk(), fixed: mk(), filter: mk(), crystal: mk(), portal: mk(), prism: mk(), rail: mk() };
   for (const c of lv.walls) s.wall[key(lv, c.x, c.y)] = 1;
   lv.targets.forEach((c, i) => { s!.target[key(lv, c.x, c.y)] = i; });
   lv.emitters.forEach((c, i) => { s!.emitter[key(lv, c.x, c.y)] = i; });
@@ -65,6 +69,8 @@ export function statics(lv: Level): Statics {
   (lv.filters ?? []).forEach((c, i) => { s!.filter[key(lv, c.x, c.y)] = i; });
   (lv.crystals ?? []).forEach((c, i) => { s!.crystal[key(lv, c.x, c.y)] = i; });
   (lv.portals ?? []).forEach((c, i) => { s!.portal[key(lv, c.x, c.y)] = i; });
+  (lv.prisms ?? []).forEach((c, i) => { s!.prism[key(lv, c.x, c.y)] = i; });
+  (lv.movers ?? []).forEach((m, i) => { for (const c of m.cells) s!.rail[key(lv, c.x, c.y)] = i; });
   cache.set(lv, s);
   return s;
 }
@@ -73,7 +79,7 @@ export function statics(lv: Level): Statics {
 export function placeable(lv: Level, x: number, y: number) {
   if (x < 0 || y < 0 || x >= lv.w || y >= lv.h) return false;
   const s = statics(lv), k = key(lv, x, y);
-  return !s.wall[k] && s.target[k] < 0 && s.emitter[k] < 0 && s.fixed[k] < 0 && s.filter[k] < 0 && s.crystal[k] < 0 && s.portal[k] < 0;
+  return !s.wall[k] && s.target[k] < 0 && s.emitter[k] < 0 && s.fixed[k] < 0 && s.filter[k] < 0 && s.crystal[k] < 0 && s.portal[k] < 0 && s.prism[k] < 0 && s.rail[k] < 0;
 }
 
 export function pieceAt(b: Board, k: number): Placed | null {
@@ -82,6 +88,8 @@ export function pieceAt(b: Board, k: number): Placed | null {
   if (p) return p;
   const fi = s.fixed[k];
   if (fi >= 0) { const f = b.lv.fixed![fi]; return { t: f.t, o: (b.turned.has(k) ? 1 - f.o : f.o) as 0 | 1 }; }
+  const ri = s.rail[k];
+  if (ri >= 0) { const m = b.lv.movers![ri], c = m.cells[b.mpos[ri]]; if (key(b.lv, c.x, c.y) === k) return { t: m.t, o: m.o }; }
   return null;
 }
 
@@ -127,6 +135,12 @@ export function trace(b: Board): Trace {
         if (nc !== c) { flush(); if (!nc) break; c = nc; seg = { x1: x, y1: y, x2: x, y2: y, c }; }
         continue;
       }
+      if (s.prism[k] >= 0) {
+        flush();
+        const parts: [number, number][] = [[1, d], [2, (d + 1) % 4], [4, (d + 3) % 4]];
+        for (const [bit, nd] of parts) if (c & bit) stack.push({ x, y, d: nd, c: bit });
+        break;
+      }
       const pi = s.portal[k];
       if (pi >= 0) {
         const me = lv.portals![pi];
@@ -167,6 +181,8 @@ export function apply(b: Board, m: Move): boolean {
     if (p) { if (p.o === 1) return false; b.placed.set(k, { t: p.t, o: 1 }); return true; }
     const fi = s.fixed[k];
     if (fi >= 0 && lv.fixed![fi].rot) { if (b.turned.has(k)) b.turned.delete(k); else b.turned.add(k); return true; }
+    const ri = s.rail[k];
+    if (ri >= 0) { const m = lv.movers![ri], c = m.cells[b.mpos[ri]]; if (key(lv, c.x, c.y) !== k) return false; b.mpos[ri] = (b.mpos[ri] + 1) % m.cells.length; return true; }
     return false;
   }
   if (!b.placed.has(k)) return false;
@@ -179,6 +195,7 @@ export function tapMove(b: Board, x: number, y: number, sel: PieceType | null): 
   const p = b.placed.get(k);
   if (p) return p.o === 0 ? { k: 'turn', x, y } : { k: 'remove', x, y };
   if (s.fixed[k] >= 0) return lv.fixed![s.fixed[k]].rot ? { k: 'turn', x, y } : null;
+  if (s.rail[k] >= 0) return pieceAt(b, k) ? { k: 'turn', x, y } : null;
   if (!placeable(lv, x, y)) return null;
   const pick = sel && usedCount(b, sel) < (lv.inv[sel] ?? 0) ? sel : (['mirror', 'split'] as PieceType[]).find(t => usedCount(b, t) < (lv.inv[t] ?? 0));
   return pick ? { k: 'place', x, y, t: pick } : null;
@@ -188,5 +205,5 @@ export function boardKey(b: Board) {
   const a: string[] = [];
   for (const [k, p] of b.placed) a.push(`${k}${p.t[0]}${p.o}`);
   a.sort();
-  return a.join(',') + '|' + [...b.turned].sort((x, y) => x - y).join(',');
+  return a.join(',') + '|' + [...b.turned].sort((x, y) => x - y).join(',') + '|' + b.mpos.join(',');
 }

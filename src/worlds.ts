@@ -5,5 +5,8 @@ export const WORLDS = [
   { accent: '#ff4fd8', name: 'Spectrum', sub: 'Colour filters tint the beam. Mixed light lights mixed targets.', hint: 'A filter only lets its colours through. A target needs exactly its colour: red and blue beams together make magenta.' },
   { accent: '#b48cff', name: 'Wormholes', sub: 'Beams that enter one ring leave its twin.', hint: 'Matching rings are linked: a beam that enters one comes out of the other, still heading the same way.' },
   { accent: '#ffbe5a', name: 'Clockwork', sub: 'Brass mirrors are fixed in place, but they turn.', hint: 'Brass mirrors can\'t be moved, but a tap turns them. Every turn counts as a move.' },
+  { accent: '#9dff6a', name: 'Prism', sub: 'White light is three colours. A prism pulls them apart.', hint: 'A prism splits white light: red goes straight on, green turns right, blue turns left (seen from the beam).' },
+  { accent: '#ffd36a', name: 'Rail Yard', sub: 'Some mirrors ride on rails. A tap slides them to the next stop.', hint: 'Tap a mirror on a rail to slide it to the next stop. After the last stop it goes back to the first.' },
 ];
+
 export const PER_WORLD = 10;

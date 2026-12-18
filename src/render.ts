@@ -94,7 +94,24 @@ export class Renderer {
       cx.restore();
       const g = cx.createRadialGradient(x, y, 0, x, y, C * 0.35); g.addColorStop(0, rgba(c, 0.35)); g.addColorStop(1, rgba(c, 0)); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, C * 0.35, 0, 7); cx.fill();
     });
+    // rails: a brass track joining the stops of each sliding mirror
+    for (const m of lv.movers ?? []) {
+      cx.save(); cx.strokeStyle = 'rgba(255,190,90,0.35)'; cx.lineWidth = C * 0.1; cx.lineCap = 'round'; cx.lineJoin = 'round';
+      cx.beginPath(); m.cells.forEach((c, i) => i ? cx.lineTo(this.cc(c.x), this.cr(c.y)) : cx.moveTo(this.cc(c.x), this.cr(c.y))); cx.stroke();
+      for (const c of m.cells) { cx.fillStyle = 'rgba(255,190,90,0.55)'; cx.beginPath(); cx.arc(this.cc(c.x), this.cr(c.y), C * 0.08, 0, 7); cx.fill(); }
+      cx.restore();
+    }
     this.beams(tr);
+    // prisms: glass triangles with a rainbow edge
+    for (const p of lv.prisms ?? []) {
+      const x = this.cc(p.x), y = this.cr(p.y), r = C * 0.34;
+      cx.save(); cx.translate(x, y);
+      cx.beginPath(); cx.moveTo(0, -r); cx.lineTo(r * 0.92, r * 0.62); cx.lineTo(-r * 0.92, r * 0.62); cx.closePath();
+      cx.fillStyle = 'rgba(200,230,255,0.16)'; cx.fill();
+      const g = cx.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, '#ff3b5c'); g.addColorStop(0.5, '#4dff88'); g.addColorStop(1, '#4d7dff');
+      cx.shadowColor = '#ffffff'; cx.shadowBlur = 10; cx.strokeStyle = g; cx.lineWidth = 2.5; cx.stroke();
+      cx.restore();
+    }
     // targets
     lv.targets.forEach((t, i) => {
       const x = this.cc(t.x), y = this.cr(t.y), col = COLOR[t.c], got = tr.lit[i], ok = got === t.c;
@@ -129,9 +146,9 @@ export class Renderer {
     // pieces
     for (let k = 0; k < lv.w * lv.h; k++) {
       const p = pieceAt(b, k); if (!p) continue;
-      const x = k % lv.w, y = (k / lv.w) | 0, fixed = s.fixed[k] >= 0, f = fixed ? lv.fixed![s.fixed[k]] : null;
+      const x = k % lv.w, y = (k / lv.w) | 0, rail = s.rail[k] >= 0, fixed = s.fixed[k] >= 0 || rail, f = s.fixed[k] >= 0 ? lv.fixed![s.fixed[k]] : null;
       const age = this.flash.has(k) ? this.t - this.flash.get(k)! : 9;
-      this.piece(this.cc(x), this.cr(y), p.t, p.o, fixed, !!f?.rot, tr.hitPieces.has(k), age);
+      this.piece(this.cc(x), this.cr(y), p.t, p.o, fixed, !!f?.rot || rail, tr.hitPieces.has(k), age);
     }
     // hint
     if (this.hintCell) {
