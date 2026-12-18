@@ -144,6 +144,7 @@ function win() {
     if (last) text += Object.keys(save.best).length >= LEVELS.length ? `\nYou lit every level! ★ ${totalStars()}/${LEVELS.length * 3}` : `\nThat's the last level. ${LEVELS.length - Object.keys(save.best).length} still to light.`;
     $('end-text').textContent = text;
     $('end-next').textContent = last ? 'Levels' : 'Next level';
+    $('end-levels').hidden = last;
     for (let k = 0; k < s; k++) setTimeout(() => audio.sfx('star'), 150 + k * 150);
     show('end');
     setTimeout(() => $('end-next').focus({ preventScroll: true }), 50);

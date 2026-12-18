@@ -148,7 +148,7 @@ export class Renderer {
       const p = pieceAt(b, k); if (!p) continue;
       const x = k % lv.w, y = (k / lv.w) | 0, rail = s.rail[k] >= 0, fixed = s.fixed[k] >= 0 || rail, f = s.fixed[k] >= 0 ? lv.fixed![s.fixed[k]] : null;
       const age = this.flash.has(k) ? this.t - this.flash.get(k)! : 9;
-      this.piece(this.cc(x), this.cr(y), p.t, p.o, fixed, !!f?.rot && !rail, tr.hitPieces.has(k), age);
+      this.piece(this.cc(x), this.cr(y), p.t, p.o, fixed, !!f?.rot && !rail, tr.hitPieces.has(k), age, f?.c ? COLOR[f.c] : undefined);
     }
     // hint
     if (this.hintCell) {
@@ -164,13 +164,18 @@ export class Renderer {
     this.particles(dt);
   }
 
-  piece(x: number, y: number, t: 'mirror' | 'split', o: 0 | 1, fixed: boolean, rot: boolean, hit: boolean, age: number) {
+  piece(x: number, y: number, t: 'mirror' | 'split', o: 0 | 1, fixed: boolean, rot: boolean, hit: boolean, age: number, tint?: string) {
     const cx = this.cx, C = this.cell, r = C * 0.36;
     const pop = age < 0.18 ? 1 + 0.18 * Math.sin((age / 0.18) * Math.PI) : 1;
     cx.save(); cx.translate(x, y); cx.scale(pop, pop);
     if (fixed) { cx.beginPath(); cx.arc(0, 0, C * 0.4, 0, 7); cx.fillStyle = 'rgba(255,190,90,0.08)'; cx.fill(); cx.strokeStyle = rot ? 'rgba(255,190,90,0.55)' : 'rgba(255,190,90,0.25)'; cx.setLineDash(rot ? [3, 4] : []); cx.lineWidth = 1.5; cx.stroke(); cx.setLineDash([]); }
     cx.rotate(o === 0 ? -Math.PI / 4 : Math.PI / 4);
-    if (t === 'mirror') {
+    if (tint) {
+      // colour glass: a translucent pane in its colour with a bright edge
+      cx.shadowColor = tint; cx.shadowBlur = hit ? 20 : 10;
+      rr(cx, -r, -C * 0.06, r * 2, C * 0.12, C * 0.05); cx.fillStyle = rgba(tint, 0.55); cx.fill();
+      cx.strokeStyle = tint; cx.lineWidth = 2; cx.stroke();
+    } else if (t === 'mirror') {
       cx.shadowColor = fixed ? '#ffbe5a' : '#9fe9ff'; cx.shadowBlur = hit ? 18 : 8;
       const g = cx.createLinearGradient(0, -4, 0, 4); g.addColorStop(0, fixed ? '#fff0c8' : '#ffffff'); g.addColorStop(0.5, fixed ? '#d79a3a' : '#8fdfff'); g.addColorStop(1, fixed ? '#7a4a14' : '#2a6a9a');
       rr(cx, -r, -C * 0.055, r * 2, C * 0.11, C * 0.05); cx.fillStyle = g; cx.fill();

@@ -12,7 +12,7 @@ export const REFLECT: Record<0 | 1, number[]> = { 0: [3, 2, 1, 0], 1: [1, 0, 3, 
 
 export interface Emitter { x: number; y: number; d: Dir; c: number }
 export interface Target { x: number; y: number; c: number }
-export interface Fixed { x: number; y: number; t: PieceType; o: 0 | 1; rot?: boolean } // rot: the player may turn it
+export interface Fixed { x: number; y: number; t: PieceType; o: 0 | 1; rot?: boolean; c?: number } // rot: the player may turn it; c: colour glass (reflects colours c, passes the rest)
 export interface Filter { x: number; y: number; c: number }
 export interface Portal { x: number; y: number; p: number } // two cells with the same p form a pair
 export interface Cell { x: number; y: number }
@@ -153,6 +153,14 @@ export function trace(b: Board): Trace {
         hitPieces.add(k);
         const r = REFLECT[p.o][d];
         flush();
+        const fx = s.fixed[k] >= 0 ? lv.fixed![s.fixed[k]] : null;
+        if (fx?.c) {
+          const rc = c & fx.c, pc = c & ~fx.c;
+          if (pc) stack.push({ x, y, d, c: pc });
+          if (!rc) break;
+          c = rc; d = r; seg = { x1: x, y1: y, x2: x, y2: y, c };
+          continue;
+        }
         if (p.t === 'split') stack.push({ x, y, d, c });
         d = r;
         seg = { x1: x, y1: y, x2: x, y2: y, c };

@@ -14,7 +14,7 @@ const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7ffffff
 const ri = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
 const pick = <T>(a: T[]) => a[Math.floor(rnd() * a.length)];
 
-export interface Tier { w: [number, number]; h: [number, number]; walls: [number, number]; emitters: [number, number]; pieces: [number, number]; split: [number, number]; crystals: [number, number]; filters: [number, number]; colors: boolean; spare: number; portals?: number; rot?: [number, number]; prisms?: [number, number]; movers?: [number, number] }
+export interface Tier { w: [number, number]; h: [number, number]; walls: [number, number]; emitters: [number, number]; pieces: [number, number]; split: [number, number]; crystals: [number, number]; filters: [number, number]; colors: boolean; spare: number; portals?: number; rot?: [number, number]; prisms?: [number, number]; movers?: [number, number]; dichro?: [number, number] }
 
 function candidate(id: string, T: Tier): Level | null {
   const w = ri(...T.w), h = ri(...T.h);
@@ -43,6 +43,10 @@ function candidate(id: string, T: Tier): Level | null {
   if (T.rot) {
     lv.fixed = [];
     for (let i = 0, n = ri(...T.rot); i < n; i++) { const c = free(); if (c) { used.add(c.y * w + c.x); lv.fixed.push({ ...c, t: 'mirror', o: ri(0, 1) as 0 | 1, rot: true }); } }
+  }
+  if (T.dichro) {
+    lv.fixed = lv.fixed ?? [];
+    for (let i = 0, n = ri(...T.dichro); i < n; i++) { const c = free(); if (c) { used.add(c.y * w + c.x); lv.fixed.push({ ...c, t: 'mirror', o: ri(0, 1) as 0 | 1, rot: true, c: pick([1, 2, 4, 3, 5, 6]) }); } }
   }
   if (T.prisms) {
     lv.prisms = [];
@@ -133,6 +137,7 @@ const NAMES = [
   ['Pivot', 'Turnstile', 'Weathervane', 'Compass', 'Hinge', 'Swivel', 'Clockwork', 'Tumbler', 'Windmill', 'Gyro', 'Carousel', 'Orrery'],
   ['Refraction', 'Rainbow', 'Triad', 'Unweave', 'Daybreak', 'Splinter', 'Fanfare', 'Chroma', 'Iris', 'Spectral Knot', 'Bloom', 'Halo'],
   ['Slider', 'Shuttle', 'Railway', 'Tram', 'Piston', 'Glide', 'Conveyor', 'Funicular', 'Switchyard', 'Grand Central', 'Monorail', 'Junction'],
+  ['Stained Glass', 'Dichroic', 'Glass Fork', 'Tinted Turn', 'Sorting Room', 'Colour Gate', 'Glassblower', 'Window Pane', 'Cathedral', 'Rose Window', 'Lightworks', 'Glasshouse'],
 ];
 
 // tiers per world, from easiest to hardest; candidates are drawn from all tiers, then picked by score
@@ -145,6 +150,7 @@ const TIERS: Tier[][] = [
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [0, 1], rot: [1, 2] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [1, 2], rot: [2, 3], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 3], split: [0, 1], rot: [2, 4], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], split: [1, 1], rot: [3, 5], crystals: [1, 3], emitters: [1, 2], portals: 1, walls: [0.06, 0.12] }],
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [2, 3], prisms: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], prisms: [1, 1], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], prisms: [1, 2], colors: true, filters: [0, 1], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [0, 1], prisms: [1, 2], crystals: [1, 3], emitters: [1, 2], walls: [0.08, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [4, 6], split: [0, 1], prisms: [1, 2], crystals: [1, 3], emitters: [2, 2], walls: [0.06, 0.12] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [5, 6], split: [1, 1], prisms: [2, 2], crystals: [2, 3], emitters: [2, 3], walls: [0.06, 0.12] }],
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], movers: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [1, 2], movers: [1, 2], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 3], movers: [2, 2], rot: [0, 1], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], split: [0, 1], movers: [2, 3], crystals: [1, 3], emitters: [1, 2], prisms: [0, 1], walls: [0.06, 0.12] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [0, 1], movers: [2, 3], crystals: [1, 3], emitters: [2, 2], walls: [0.06, 0.12] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [4, 5], split: [1, 1], movers: [2, 3], rot: [0, 1], crystals: [2, 3], emitters: [2, 3], walls: [0.06, 0.12] }],
+  [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], dichro: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], dichro: [1, 2], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], dichro: [2, 2], colors: true, filters: [0, 1], crystals: [1, 2], emitters: [1, 2], walls: [0.06, 0.12] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [0, 1], dichro: [2, 3], crystals: [1, 3], emitters: [1, 2], walls: [0.06, 0.12] }],
 ];
 const PER = 10;
 
@@ -154,7 +160,7 @@ export function build(worlds = TIERS.length, per = PER) {
     const pool: { lv: Level; score: number; par: number }[] = [];
     const seenShape = new Set<string>();
     let tries = 0;
-    const deepWorld = wi >= 5, poolMax = deepWorld ? per * 9 : per * 6;
+    const deepWorld = wi === 5 || wi === 6, poolMax = deepWorld ? per * 9 : per * 6;
     const consider = (T: Tier): string | null => {
       const lv = candidate(`${wi + 1}-?`, T);
       if (!lv) return 'build';
@@ -164,6 +170,7 @@ export function build(worlds = TIERS.length, per = PER) {
       if (wi === 4 && !lv.fixed?.length) return 'x';
       if (wi === 5 && !lv.prisms?.length) return 'x';
       if (wi === 6 && !lv.movers?.length) return 'x';
+      if (wi === 7 && !lv.fixed?.some(f => f.c)) return 'x';
       let m; try { m = measure(lv); } catch { return 'solver limit'; }
       if (!m || m.par < 1) return 'x';
       // the world's own mechanic must be part of the par solution
@@ -175,7 +182,8 @@ export function build(worlds = TIERS.length, per = PER) {
           : wi === 3 ? cells.some(k => S.portal[k] >= 0)
           : wi === 4 ? sb.turned.size > 0
           : wi === 5 ? cells.some(k => S.prism[k] >= 0) && lv.targets.some(t => t.c !== 7)
-          : sb.mpos.some(p => p > 0);
+          : wi === 6 ? sb.mpos.some(p => p > 0)
+          : st.hitPieces.size > 0 && [...st.hitPieces].some(k => S.fixed[k] >= 0 && !!lv.fixed![S.fixed[k]].c) && lv.targets.some(t => t.c !== 7);
         if (!ok) return 'mechanic unused';
       }
       // the world's own mechanic must matter: dropping it must make the level unsolvable or costlier
@@ -213,6 +221,7 @@ export function build(worlds = TIERS.length, per = PER) {
       for (let i = 1; i < per - 4; i++) picked[i] = head[Math.round(((i - 1) / (per - 6)) * (head.length - 1))].lv;
       for (let i = 0; i < 4; i++) picked[per - 4 + i] = deep[Math.round((i / 3) * (deep.length - 1))].lv;
     }
+    if (wi === 6) { const op = pool.find(p => p.par >= 2 && !p.lv.crystals?.length && p.lv.movers!.length === 1 && !picked.includes(p.lv)); if (op) picked[0] = op.lv; }
     picked.forEach((lv, i) => { lv.id = `${wi + 1}-${i + 1}`; lv.name = NAMES[wi][i] ?? `Level ${i + 1}`; if (i === 0) lv.hint = WORLDS[wi].hint; });
     console.error(`world ${wi + 1}: pool ${pool.length}, scores ${picked.map(l => l.metrics!.score).join(' ')}, par ${picked.map(l => l.par).join(' ')}`);
     out.push(...picked);

@@ -72,6 +72,12 @@ describe('engine', () => {
     apply(b, { k: 'turn', x: 2, y: 2 }); apply(b, { k: 'turn', x: 3, y: 2 }); expect(b.mpos[0]).toBe(0);
     expect(solve(l6)?.par).toBe(1);
   });
+  it('colour glass reflects its colours and passes the rest', () => {
+    const l7: Level = { ...lv, emitters: [{ x: 0, y: 2, d: 0, c: 7 }], fixed: [{ x: 2, y: 2, t: 'mirror', o: 0, rot: true, c: 1 }], targets: [{ x: 2, y: 0, c: 1 }, { x: 4, y: 2, c: 6 }], inv: {} };
+    expect(solved(newBoard(l7))).toBe(true);
+    const b = newBoard(l7); apply(b, { k: 'turn', x: 2, y: 2 });
+    const t = trace(b); expect(t.lit[0]).toBe(0); expect(t.lit[1]).toBe(6);
+  });
   it('a looping beam terminates', () => {
     const l4: Level = { ...lv, w: 3, h: 3, emitters: [{ x: 0, y: 0, d: 0, c: 7 }], targets: [{ x: 2, y: 2, c: 7 }], fixed: [{ x: 1, y: 0, t: 'mirror', o: 1 }, { x: 1, y: 1, t: 'mirror', o: 1 }], inv: {} };
     expect(() => trace(newBoard(l4))).not.toThrow();
