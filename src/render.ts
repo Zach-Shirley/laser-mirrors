@@ -123,7 +123,9 @@ export class Renderer {
       const pulse = ok ? 1 + 0.06 * Math.sin(this.t * 6) : 1;
       cx.save();
       cx.shadowColor = col; cx.shadowBlur = ok ? 28 : 8;
-      cx.strokeStyle = col; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, C * 0.32 * pulse, 0, 7); cx.stroke();
+      // a wrong colour mix gets a broken ring, so it never reads as lit
+      if (got && !ok) cx.setLineDash([C * 0.12, C * 0.08]);
+      cx.strokeStyle = col; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, C * 0.32 * pulse, 0, 7); cx.stroke(); cx.setLineDash([]);
       cx.restore();
       cx.beginPath(); cx.arc(x, y, C * 0.22, 0, 7);
       cx.fillStyle = ok ? col : got ? rgba(COLOR[got] ?? '#fff', 0.35 + 0.15 * Math.sin(this.t * 10)) : 'rgba(0,0,0,0.55)'; cx.fill();
@@ -190,7 +192,16 @@ export class Renderer {
       cx.strokeStyle = 'rgba(200,255,255,0.95)'; cx.lineWidth = 1.5; cx.setLineDash([4, 3]); cx.stroke(); cx.setLineDash([]);
     }
     cx.restore();
-    if (rot) { cx.fillStyle = '#ffd98a'; cx.beginPath(); cx.arc(x, y, C * 0.05, 0, 7); cx.fill(); }
+    if (rot) {
+      cx.fillStyle = '#ffd98a'; cx.beginPath(); cx.arc(x, y, C * 0.05, 0, 7); cx.fill();
+      // tap cue: a small turning arrow on the ring's top-right, in the piece's own colour
+      const col = tint ?? '#ffbe5a', R = C * 0.4, a0 = -Math.PI * 0.42, a1 = -Math.PI * 0.08;
+      cx.save(); cx.strokeStyle = col; cx.fillStyle = col; cx.lineWidth = 2; cx.lineCap = 'round'; cx.globalAlpha = 0.9;
+      cx.beginPath(); cx.arc(x, y, R, a0, a1); cx.stroke();
+      const hx = x + R * Math.cos(a1), hy = y + R * Math.sin(a1), tx = -Math.sin(a1), ty = Math.cos(a1), k = C * 0.09;
+      cx.beginPath(); cx.moveTo(hx + tx * k, hy + ty * k); cx.lineTo(hx - ty * k * 0.6 - tx * k * 0.2, hy + tx * k * 0.6 - ty * k * 0.2); cx.lineTo(hx + ty * k * 0.6 - tx * k * 0.2, hy - tx * k * 0.6 - ty * k * 0.2); cx.closePath(); cx.fill();
+      cx.restore();
+    }
   }
 
   beams(tr: Trace) {

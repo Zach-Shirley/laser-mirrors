@@ -69,7 +69,7 @@ function hint(text: string, ms = 3800) {
   clearTimeout(hintTimer); hintTimer = window.setTimeout(hideHint, ms);
 }
 // hidden toasts keep their text for the fade-out, so also hide them from screen readers
-function hideHint() { clearTimeout(hintTimer); const h = $('hint'); h.classList.remove('show'); h.setAttribute('aria-hidden', 'true'); }
+function hideHint() { clearTimeout(hintTimer); const h = $('hint'); h.classList.remove('show'); h.setAttribute('aria-hidden', 'true'); hintTimer = window.setTimeout(() => { if (!h.classList.contains('show')) h.textContent = ''; }, 600); }
 
 // ---------------- play ----------------
 function start(i: number) {
@@ -110,6 +110,7 @@ function doMove(m: Move, record = true) {
   const a = litCount(before), b = litCount(tr!);
   if (b > a) setTimeout(() => audio.sfx('lit', b), 60); else if (b < a) audio.sfx('unlit');
   if (tr!.litCrystal.some(Boolean) && !before.litCrystal.some(Boolean)) { audio.sfx('bad'); hint('A dark crystal is lit: keep beams off them.', 2200); }
+  else if (!tr!.litCrystal.some(Boolean) && before.litCrystal.some(Boolean) && /crystal/.test($('hint').textContent ?? '')) hideHint();
   buildTray(); updateHud(); saveCur();
   if (b === board!.lv.targets.length && tr!.litCrystal.some(Boolean)) hint('Every target is lit, but so is a dark crystal (red). Keep beams off crystals.', 3200);
   if (solved(board, tr!)) win();
