@@ -6,7 +6,7 @@ Laser Mirrors is a grid puzzle game for phone and desktop. Lasers fire glowing b
 
 **Play it:** https://zach-shirley.github.io/laser-mirrors/
 
-**Status:** v1.2. 70 levels in 7 worlds. Every level is proven solvable by an exact solver, which also sets its par.
+**Status:** v1.5. 70 levels in 7 worlds. Every level is proven solvable by an exact solver, which also sets its par.
 
 ## How to play
 
@@ -31,12 +31,12 @@ Laser Mirrors is a grid puzzle game for phone and desktop. Lasers fire glowing b
 | Prism | 6-1 to 6-10 | prisms split white light |
 | Rail Yard | 7-1 to 7-10 | mirrors that slide on rails |
 
-Progress is saved in the browser (`localStorage`, key `laser-mirrors.v1`).
+Progress is saved in the browser (`localStorage`, key `laser-mirrors.v1`), including a level left partway through: Continue picks it up after a reload.
 
 ## How the levels are made and checked
 
 - `src/engine.ts` traces beams cell by cell (with loop detection). `src/solver.ts` finds the fewest taps that solve a level by iterative deepening on tap cost. It only tries pieces on cells a beam already crosses, which is complete: in a minimal solution every piece is hit by a beam, and the pieces can be placed in the order the beams reach them.
-- `scripts/gen.ts` builds candidates backwards from a solution (walls and lasers first, then pieces on beam cells, then targets where the beams end; crystals go on cells a naive beam would cross). Each candidate is solved exactly. Its difficulty score combines search size, par and how many different par answers exist (fewer answers is harder). A candidate only counts for a world if that world's mechanic is part of its par solution (a splitter placed, a filter or wormhole crossed, a brass mirror turned, a prism crossed with a coloured target, a rail mirror moved). Each world takes 10 candidates spread evenly from easiest to hardest by that score, so difficulty ramps by measurement. The same seed always gives the same levels.
+- `scripts/gen.ts` builds candidates backwards from a solution (walls and lasers first, then pieces on beam cells, then targets where the beams end; crystals go on cells a naive beam would cross). Each candidate is solved exactly. Its difficulty score combines search size, par and how many different par answers exist (fewer answers is harder). A candidate only counts for a world if that world's mechanic is part of its par solution (a splitter placed, a filter or wormhole crossed, a brass mirror turned, a prism crossed with a coloured target, a rail mirror moved). From World 4 on, each world's first level takes at least two taps. In worlds 6 and 7 the last four levels have two or more targets and par 5 or more. Each world takes 10 candidates spread evenly from easiest to hardest by that score, so difficulty ramps by measurement. The same seed always gives the same levels.
 - The tests replay every stored solution in exactly par taps, and re-run the solver to prove par cannot be beaten.
 - `scripts/play.cjs` plays every level through the real UI with taps (Playwright, muted).
 

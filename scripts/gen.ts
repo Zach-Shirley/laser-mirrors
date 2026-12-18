@@ -143,8 +143,8 @@ const TIERS: Tier[][] = [
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], colors: true, filters: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], colors: true, filters: [1, 2], emitters: [1, 2] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 4], split: [0, 1], colors: true, filters: [1, 3], emitters: [2, 2], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [1, 2], colors: true, filters: [2, 3], emitters: [2, 3], crystals: [0, 2], walls: [0.08, 0.16] }],
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], portals: 1 }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], portals: 1, crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 4], split: [0, 1], portals: 2, crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [1, 1], portals: 2, crystals: [1, 3], emitters: [1, 2], colors: true, filters: [0, 1], walls: [0.08, 0.14] }],
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [0, 1], rot: [1, 2] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [1, 2], rot: [2, 3], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 3], split: [0, 1], rot: [2, 4], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], split: [1, 1], rot: [3, 5], crystals: [1, 3], emitters: [1, 2], portals: 1, walls: [0.06, 0.12] }],
-  [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], prisms: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], prisms: [1, 1], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], prisms: [1, 2], colors: true, filters: [0, 1], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [0, 1], prisms: [1, 2], crystals: [1, 3], emitters: [1, 2], walls: [0.08, 0.14] }],
-  [{ ...T0, w: [5, 6], h: [6, 7], pieces: [0, 1], movers: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [1, 2], movers: [1, 2], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 3], movers: [2, 2], rot: [0, 1], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], split: [0, 1], movers: [2, 3], crystals: [1, 3], emitters: [1, 2], prisms: [0, 1], walls: [0.06, 0.12] }],
+  [{ ...T0, w: [5, 6], h: [6, 7], pieces: [2, 3], prisms: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], prisms: [1, 1], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], prisms: [1, 2], colors: true, filters: [0, 1], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [0, 1], prisms: [1, 2], crystals: [1, 3], emitters: [1, 2], walls: [0.08, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [4, 6], split: [0, 1], prisms: [1, 2], crystals: [1, 3], emitters: [2, 2], walls: [0.06, 0.12] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [5, 6], split: [1, 1], prisms: [2, 2], crystals: [2, 3], emitters: [2, 3], walls: [0.06, 0.12] }],
+  [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], movers: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [1, 2], movers: [1, 2], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 3], movers: [2, 2], rot: [0, 1], crystals: [1, 2], walls: [0.06, 0.14] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [2, 4], split: [0, 1], movers: [2, 3], crystals: [1, 3], emitters: [1, 2], prisms: [0, 1], walls: [0.06, 0.12] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [0, 1], movers: [2, 3], crystals: [1, 3], emitters: [2, 2], walls: [0.06, 0.12] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [4, 5], split: [1, 1], movers: [2, 3], rot: [0, 1], crystals: [2, 3], emitters: [2, 3], walls: [0.06, 0.12] }],
 ];
 const PER = 10;
 
@@ -154,18 +154,18 @@ export function build(worlds = TIERS.length, per = PER) {
     const pool: { lv: Level; score: number; par: number }[] = [];
     const seenShape = new Set<string>();
     let tries = 0;
-    while (pool.length < per * 6 && tries++ < 20000) {
-      const T = TIERS[wi][Math.min(TIERS[wi].length - 1, Math.floor(pool.length / (per * 1.5)))];
+    const deepWorld = wi >= 5, poolMax = deepWorld ? per * 9 : per * 6;
+    const consider = (T: Tier): string | null => {
       const lv = candidate(`${wi + 1}-?`, T);
-      if (!lv) continue;
-      if (wi === 1 && !lv.inv.split) continue;
-      if (wi === 2 && !(lv.filters?.length && lv.targets.some(t => t.c !== 7))) continue;
-      if (wi === 3 && !lv.portals?.length) continue;
-      if (wi === 4 && !lv.fixed?.length) continue;
-      if (wi === 5 && !lv.prisms?.length) continue;
-      if (wi === 6 && !lv.movers?.length) continue;
-      let m; try { m = measure(lv); } catch { continue; }
-      if (!m || m.par < 1) continue;
+      if (!lv) return 'build';
+      if (wi === 1 && !lv.inv.split) return 'x';
+      if (wi === 2 && !(lv.filters?.length && lv.targets.some(t => t.c !== 7))) return 'x';
+      if (wi === 3 && !lv.portals?.length) return 'x';
+      if (wi === 4 && !lv.fixed?.length) return 'x';
+      if (wi === 5 && !lv.prisms?.length) return 'x';
+      if (wi === 6 && !lv.movers?.length) return 'x';
+      let m; try { m = measure(lv); } catch { return 'solver limit'; }
+      if (!m || m.par < 1) return 'x';
       // the world's own mechanic must be part of the par solution
       if (wi >= 1) {
         const sb = newBoard(lv); for (const mv of m.sol) apply(sb, mv);
@@ -176,18 +176,43 @@ export function build(worlds = TIERS.length, per = PER) {
           : wi === 4 ? sb.turned.size > 0
           : wi === 5 ? cells.some(k => S.prism[k] >= 0) && lv.targets.some(t => t.c !== 7)
           : sb.mpos.some(p => p > 0);
-        if (!ok) continue;
+        if (!ok) return 'mechanic unused';
       }
       // the world's own mechanic must matter: dropping it must make the level unsolvable or costlier
       const sig = JSON.stringify([lv.w, lv.h, lv.emitters, lv.targets]);
-      if (seenShape.has(sig)) continue; seenShape.add(sig);
+      if (seenShape.has(sig)) return 'duplicate'; seenShape.add(sig);
       lv.par = m.par; lv.sol = m.sol; lv.metrics = { nodes: m.nodes, solutions: m.solutions, pieces: m.pieces, score: +m.score.toFixed(2) };
       pool.push({ lv, score: m.score, par: m.par });
+      return null;
+    };
+    while (pool.length < poolMax && tries++ < (deepWorld ? 40000 : 20000)) {
+      const T = TIERS[wi][Math.min(TIERS[wi].length - 1, Math.floor(pool.length / (per * 1.5)))];
+      consider(T);
+    }
+    // worlds 6-7: keep drawing from the two deepest tiers until there are enough multi-target, par 5+ levels
+    if (deepWorld) {
+      const why: Record<string, number> = {}; const t0 = Date.now();
+      const deepN = () => pool.filter(p => p.par >= 5 && p.lv.targets.length >= 2).length;
+      for (let n = 0; deepN() < 8 && n < 20000 && Date.now() - t0 < 900_000; n++) {
+        const T = TIERS[wi][TIERS[wi].length - 1 - (n % 2)];
+        const r = consider(T) ?? 'kept'; why[r] = (why[r] ?? 0) + 1;
+      }
+      console.error(`world ${wi + 1} deep phase: ${deepN()} deep, ${Math.round((Date.now() - t0) / 1000)}s`, JSON.stringify(why));
     }
     pool.sort((a, b) => a.score - b.score);
     // the opener is the easiest; then spread evenly by score
     const picked: Level[] = [];
     for (let i = 0; i < per; i++) picked.push(pool[Math.round((i / (per - 1)) * (pool.length - 1) * (i === 0 ? 0 : 1))].lv);
+    // worlds 4+: the opener teaches the mechanic in at least two taps
+    if (wi >= 3) { const op = pool.find(p => p.par >= 2 && !picked.includes(p.lv)); if (op) picked[0] = op.lv; }
+    // worlds 6-7: the last four are multi-target, par 5+, spread by score
+    if (deepWorld) {
+      const deep = pool.filter(p => p.par >= 5 && p.lv.targets.length >= 2);
+      if (deep.length < 4) throw new Error(`world ${wi + 1}: only ${deep.length} deep candidates`);
+      const head = pool.filter(p => !deep.includes(p) && p.lv !== picked[0]);
+      for (let i = 1; i < per - 4; i++) picked[i] = head[Math.round(((i - 1) / (per - 6)) * (head.length - 1))].lv;
+      for (let i = 0; i < 4; i++) picked[per - 4 + i] = deep[Math.round((i / 3) * (deep.length - 1))].lv;
+    }
     picked.forEach((lv, i) => { lv.id = `${wi + 1}-${i + 1}`; lv.name = NAMES[wi][i] ?? `Level ${i + 1}`; if (i === 0) lv.hint = WORLDS[wi].hint; });
     console.error(`world ${wi + 1}: pool ${pool.length}, scores ${picked.map(l => l.metrics!.score).join(' ')}, par ${picked.map(l => l.par).join(' ')}`);
     out.push(...picked);

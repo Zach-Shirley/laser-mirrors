@@ -10,7 +10,7 @@ const LEVELS = LEVELS_JSON as unknown as Level[];
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const SAVE = 'laser-mirrors.v1';
 interface Best { s: number; m: number }
-interface Save { best: Record<string, Best> }
+interface Save { best: Record<string, Best>; cur?: { id: string; h: Move[]; hint: boolean } } // cur: the level in progress, so a reload resumes it
 const save: Save = (() => { try { const v = JSON.parse(localStorage.getItem(SAVE) || '{}'); return { best: {}, ...v }; } catch { return { best: {} }; } })();
 const persist = () => { try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch { /* storage blocked: play on without saving */ } };
 
@@ -32,7 +32,7 @@ function show(id: string | null) {
   for (const s of screens) $(s).hidden = s !== id;
   const playing = !!board && (id === null || id === 'paused' || id === 'end');
   $('hud').hidden = !playing; $('dock').hidden = !playing || id !== null;
-  if (id === 'menu') { $('stars-total').textContent = `★ ${totalStars()}/${LEVELS.length * 3}`; $('play').textContent = Object.keys(save.best).length ? 'Continue' : 'Play'; }
+  if (id === 'menu') { $('stars-total').textContent = `★ ${totalStars()}/${LEVELS.length * 3}`; $('play').textContent = Object.keys(save.best).length || save.cur?.h.length ? 'Continue' : 'Play'; }
 }
 
 function buildLevels() {
@@ -73,6 +73,13 @@ function hideHint() { clearTimeout(hintTimer); $('hint').classList.remove('show'
 function start(i: number) {
   idx = i; const lv = LEVELS[i];
   board = newBoard(lv); history = []; hintUsed = false; won = false;
+  // resume a level left partway through (moves that no longer apply are dropped)
+  if (save.cur?.id === lv.id) {
+    for (const m of save.cur.h) if (apply(board, m)) history.push(m);
+    hintUsed = save.cur.hint;
+    if (solved(board)) { board = newBoard(lv); history = []; }
+  }
+  save.cur = { id: lv.id, h: [...history], hint: hintUsed }; persist();
   rnd.setLevel(lv); rnd.cursor = null;
   sel = (['mirror', 'split'] as PieceType[]).find(t => (lv.inv[t] ?? 0) > 0) ?? null;
   $('lvl-id').textContent = lv.id; $('lvl-name').textContent = lv.name;
@@ -83,6 +90,7 @@ function start(i: number) {
   if (lv.hint && !isDone(i)) hint(lv.hint, 6500); else hideHint();
 }
 
+function saveCur() { if (board && !won) { save.cur = { id: board.lv.id, h: [...history], hint: hintUsed }; persist(); } }
 function retrace() { tr = board ? trace(board) : null; }
 function litCount(t: Trace) { return board!.lv.targets.filter((x, i) => t.lit[i] === x.c).length; }
 
@@ -98,7 +106,7 @@ function doMove(m: Move, record = true) {
   const a = litCount(before), b = litCount(tr!);
   if (b > a) setTimeout(() => audio.sfx('lit', b), 60); else if (b < a) audio.sfx('unlit');
   if (tr!.litCrystal.some(Boolean) && !before.litCrystal.some(Boolean)) { audio.sfx('bad'); hint('A dark crystal is lit: keep beams off them.', 2200); }
-  buildTray(); updateHud();
+  buildTray(); updateHud(); saveCur();
   if (b === board!.lv.targets.length && tr!.litCrystal.some(Boolean)) hint('Every target is lit, but so is a dark crystal (red). Keep beams off crystals.', 3200);
   if (solved(board, tr!)) win();
   return true;
@@ -109,11 +117,11 @@ function undo() {
   if (!board || won || !history.length) return;
   history.pop();
   const b = newBoard(board.lv); for (const m of history) apply(b, m);
-  board = b; rnd.hintCell = null; retrace(); buildTray(); updateHud(); audio.sfx('undo');
+  board = b; rnd.hintCell = null; retrace(); buildTray(); updateHud(); saveCur(); audio.sfx('undo');
 }
 function reset() {
   if (!board || won || !history.length) return;
-  board = newBoard(board.lv); history = []; rnd.hintCell = null; retrace(); buildTray(); updateHud(); audio.sfx('remove');
+  board = newBoard(board.lv); history = []; rnd.hintCell = null; retrace(); buildTray(); updateHud(); saveCur(); audio.sfx('remove');
 }
 
 function stars(moves: number, par: number) { const s = moves <= par ? 3 : moves <= par + 2 ? 2 : 1; return hintUsed ? Math.min(2, s) : s; }
@@ -124,7 +132,7 @@ function win() {
   for (const t of lv.targets) rnd.burst(rnd.cc(t.x), rnd.cr(t.y), '#ffffff', 22, 3.5);
   audio.sfx('win');
   const prev = save.best[lv.id];
-  save.best[lv.id] = { s: Math.max(prev?.s ?? 0, s), m: Math.min(prev?.m ?? 99, moves) }; persist();
+  save.best[lv.id] = { s: Math.max(prev?.s ?? 0, s), m: Math.min(prev?.m ?? 99, moves) }; delete save.cur; persist();
   setTimeout(() => {
     $('end-title').textContent = s === 3 ? 'Brilliant!' : s === 2 ? 'Lit!' : 'Solved!';
     $('end-stars').innerHTML = [0, 1, 2].map(k => `<span class="${k < s ? 'on' : ''}" style="animation-delay:${0.1 + k * 0.15}s">★</span>`).join('');
@@ -144,7 +152,7 @@ function win() {
 
 function useHint() {
   if (!board || won) return;
-  hintUsed = true; audio.sfx('hint'); updateHud();
+  hintUsed = true; audio.sfx('hint'); updateHud(); saveCur();
   const lv = board.lv;
   // 1. if everything placed so far agrees with the stored par solution, point at its next piece
   const want = new Map<number, { t: PieceType; o: 0 | 1 }>();
@@ -271,7 +279,7 @@ function syncToggles() {
 for (const id of ['music-btn', 'music-btn2']) $(id).onclick = () => { audio.unlock(); audio.setMusic(!audio.getPrefs().music); syncToggles(); };
 for (const id of ['sfx-btn', 'sfx-btn2']) $(id).onclick = () => { audio.unlock(); audio.setSfx(!audio.getPrefs().sfx); syncToggles(); audio.sfx('click'); };
 syncToggles();
-$('play').onclick = () => { audio.unlock(); start(firstOpen()); };
+$('play').onclick = () => { audio.unlock(); const c = LEVELS.findIndex(l => l.id === save.cur?.id); start(c >= 0 && unlocked(c) ? c : firstOpen()); };
 $('levels-btn').onclick = () => { audio.unlock(); audio.sfx('click'); tabWorld = Math.floor(firstOpen() / PER_WORLD); buildLevels(); show('levels'); };
 $('levels-back').onclick = () => show('menu');
 $('how-btn').onclick = () => show('how');
