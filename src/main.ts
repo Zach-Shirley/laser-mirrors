@@ -99,6 +99,7 @@ function doMove(m: Move, record = true) {
   if (b > a) setTimeout(() => audio.sfx('lit', b), 60); else if (b < a) audio.sfx('unlit');
   if (tr!.litCrystal.some(Boolean) && !before.litCrystal.some(Boolean)) { audio.sfx('bad'); hint('A dark crystal is lit: keep beams off them.', 2200); }
   buildTray(); updateHud();
+  if (b === board!.lv.targets.length && tr!.litCrystal.some(Boolean)) hint('Every target is lit, but so is a dark crystal (red). Keep beams off crystals.', 3200);
   if (solved(board, tr!)) win();
   return true;
 }
@@ -118,7 +119,7 @@ function reset() {
 function stars(moves: number, par: number) { const s = moves <= par ? 3 : moves <= par + 2 ? 2 : 1; return hintUsed ? Math.min(2, s) : s; }
 
 function win() {
-  won = true;
+  won = true; hideHint();
   const lv = board!.lv, moves = history.length, s = stars(moves, lv.par);
   for (const t of lv.targets) rnd.burst(rnd.cc(t.x), rnd.cr(t.y), '#ffffff', 22, 3.5);
   audio.sfx('win');
@@ -131,8 +132,8 @@ function win() {
     if (s < 3) text += hintUsed && moves <= lv.par ? '\nNo hint for ★★★.' : `\nSolve it in ${lv.par} for ★★★.`;
     if (prev && moves < prev.m) text += '\nNew best!';
     const last = idx === LEVELS.length - 1;
-    if (!last && (idx + 1) % PER_WORLD === 0) text += `\n${WORLDS[(idx + 1) / PER_WORLD].name} is open!`;
-    if (last) text += `\nYou lit every level! ★ ${totalStars()}/${LEVELS.length * 3}`;
+    if (!last && (idx + 1) % PER_WORLD === 0) text += `\nNew world open: ${WORLDS[(idx + 1) / PER_WORLD].name}`;
+    if (last) text += Object.keys(save.best).length >= LEVELS.length ? `\nYou lit every level! ★ ${totalStars()}/${LEVELS.length * 3}` : `\nThat's the last level. ${LEVELS.length - Object.keys(save.best).length} still to light.`;
     $('end-text').textContent = text;
     $('end-next').textContent = last ? 'Levels' : 'Next level';
     for (let k = 0; k < s; k++) setTimeout(() => audio.sfx('star'), 150 + k * 150);
@@ -211,6 +212,7 @@ function tapCell(x: number, y: number) {
   if (!m) {
     const lv = board.lv, t = lv.targets.find(q => q.x === x && q.y === y);
     if (t) hint(`This target needs ${COLOR_NAME[t.c]} light.`, 2000);
+    else if (statics(lv).rail[key(lv, x, y)] >= 0) hint('This is a rail stop. Tap the mirror on this rail to slide it along.', 2400);
     else if (lv.inv && Object.values(lv.inv).some(n => n) && !(['mirror', 'split'] as PieceType[]).some(q => usedCount(board!, q) < (lv.inv[q] ?? 0)) && !board.placed.has(key(lv, x, y))) hint('No pieces left. Tap a placed piece until it disappears to take it back.', 2200);
     return;
   }

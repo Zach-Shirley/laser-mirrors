@@ -148,7 +148,7 @@ export class Renderer {
       const p = pieceAt(b, k); if (!p) continue;
       const x = k % lv.w, y = (k / lv.w) | 0, rail = s.rail[k] >= 0, fixed = s.fixed[k] >= 0 || rail, f = s.fixed[k] >= 0 ? lv.fixed![s.fixed[k]] : null;
       const age = this.flash.has(k) ? this.t - this.flash.get(k)! : 9;
-      this.piece(this.cc(x), this.cr(y), p.t, p.o, fixed, !!f?.rot || rail, tr.hitPieces.has(k), age);
+      this.piece(this.cc(x), this.cr(y), p.t, p.o, fixed, !!f?.rot && !rail, tr.hitPieces.has(k), age);
     }
     // hint
     if (this.hintCell) {
