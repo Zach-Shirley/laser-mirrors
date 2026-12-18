@@ -14,7 +14,7 @@ export class Renderer {
   t = 0;
   parts: Particle[] = [];
   cursor: { x: number; y: number } | null = null;
-  hintCell: { x: number; y: number; ghost?: 0 | 1 | -1 } | null = null;
+  hintCell: { x: number; y: number; ghost?: 0 | 1 | -1; t?: 'mirror' | 'split' } | null = null;
   flash = new Map<number, number>(); // cell -> time of last change
   winAt = -1;
   stars: { x: number; y: number; r: number; p: number }[] = [];
@@ -155,7 +155,7 @@ export class Renderer {
       const h = this.hintCell, px = this.ox + h.x * C, py = this.oy + h.y * C, a = 0.5 + 0.5 * Math.sin(this.t * 6);
       cx.save(); cx.setLineDash([6, 6]); cx.lineDashOffset = -this.t * 20; rr(cx, px + 3, py + 3, C - 6, C - 6, C * 0.14);
       cx.strokeStyle = `rgba(255,230,120,${0.5 + 0.4 * a})`; cx.lineWidth = 2.5; cx.stroke(); cx.restore();
-      if (h.ghost === 0 || h.ghost === 1) { cx.globalAlpha = 0.35 + 0.2 * a; this.piece(this.cc(h.x), this.cr(h.y), 'mirror', h.ghost, false, false, false, 9); cx.globalAlpha = 1; }
+      if (h.ghost === 0 || h.ghost === 1) { cx.globalAlpha = 0.35 + 0.2 * a; this.piece(this.cc(h.x), this.cr(h.y), h.t ?? 'mirror', h.ghost, false, false, false, 9); cx.globalAlpha = 1; }
     }
     if (this.cursor) {
       const px = this.ox + this.cursor.x * C, py = this.oy + this.cursor.y * C;

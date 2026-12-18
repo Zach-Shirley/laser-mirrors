@@ -126,8 +126,8 @@ function candidate(id: string, T: Tier): Level | null {
 }
 
 const NAMES = [
-  ['First Light', 'Bend', 'Corner', 'Two Turns', 'Detour', 'Zigzag', 'Pillars', 'Dark Glass', 'Long Way', 'Lantern Room', 'Shadow Box', 'Keyhole', 'Crossing', 'Narrows'],
-  ['Halfway', 'Fork', 'Twin Lamps', 'Echo', 'Split Decision', 'Branches', 'Mirror Maze', 'Glass Garden', 'Forked Path', 'Prism Gate', 'Lattice', 'Lighthouse', 'Switchback', 'Parallel'],
+  ['First Light', 'Bend', 'Corner', 'Two Turns', 'Detour', 'Zigzag', 'Pillars', 'Keyhole', 'Long Way', 'Lantern Room', 'Shadow Box', 'Dark Glass', 'Crossing', 'Narrows'],
+  ['Halfway', 'Fork', 'Lattice', 'Echo', 'Split Decision', 'Branches', 'Mirror Maze', 'Glass Garden', 'Forked Path', 'Lighthouse', 'Twin Lamps', 'Prism Gate', 'Switchback', 'Parallel'],
   ['Tint', 'Red Shift', 'Blend', 'Stained Glass', 'Magenta', 'Cyan Bloom', 'Sunset', 'Colour Wheel', 'Kaleidoscope', 'Aurora', 'Spectrum', 'Dusk', 'Neon', 'Rainbow Lock'],
   ['Wormhole', 'Doorways', 'Fold', 'Elsewhere', 'Blink', 'Loopback', 'Rift', 'Shortcut', 'Far Side', 'Gateway', 'Tunnel', 'Relay'],
   ['Pivot', 'Turnstile', 'Weathervane', 'Compass', 'Hinge', 'Swivel', 'Clockwork', 'Tumbler', 'Windmill', 'Gyro', 'Carousel', 'Orrery'],

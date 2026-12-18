@@ -46,7 +46,7 @@ function buildLevels() {
     b.onclick = () => { tabWorld = w; audio.sfx('click'); buildLevels(); };
     tabs.appendChild(b);
   }
-  $('world-sub').textContent = WORLDS[tabWorld].sub;
+  $('world-sub').textContent = unlocked(tabWorld * PER_WORLD) ? WORLDS[tabWorld].sub : `Locked: finish ${WORLDS[tabWorld - 1].name} (level ${tabWorld}-${PER_WORLD}) to open it.`;
   const grid = $('level-grid'); grid.innerHTML = ''; grid.style.setProperty('--wacc', WORLDS[tabWorld].accent);
   const next = firstOpen();
   for (let k = 0; k < PER_WORLD; k++) {
@@ -58,7 +58,7 @@ function buildLevels() {
       b.innerHTML = `${k + 1}<span class="st">${[0, 1, 2].map(s => s < st ? '<i>★</i>' : '★').join('')}</span>`;
       b.title = `${l.name} (par ${l.par})`;
       b.onclick = () => { audio.sfx('click'); start(i); };
-    } else { b.disabled = true; b.textContent = '🔒'; }
+    } else { b.className = 'lv locked'; b.textContent = '🔒'; b.setAttribute('aria-label', 'Locked'); b.onclick = () => { $('world-sub').textContent = `Locked: finish ${LEVELS[i - 1].id} to open it.`; }; }
     grid.appendChild(b);
   }
 }
@@ -154,7 +154,7 @@ function useHint() {
   if (agrees && turnedOk && !lv.movers?.length) {
     for (const [k, w] of want) {
       const p = board.placed.get(k), x = k % lv.w, y = (k / lv.w) | 0;
-      if (!p) { rnd.hintCell = { x, y, ghost: w.o }; sel = w.t; buildTray(); hint(`Place a ${w.t === 'split' ? 'splitter' : 'mirror'} here${w.o ? ', then tap it once more to turn it' : ''}.`); return; }
+      if (!p) { rnd.hintCell = { x, y, ghost: w.o, t: w.t }; sel = w.t; buildTray(); hint(`Place a ${w.t === 'split' ? 'splitter' : 'mirror'} here${w.o ? ', then tap it once more to turn it' : ''}.`); return; }
       if (p.o !== w.o) { rnd.hintCell = { x, y, ghost: -1 }; hint('Tap this piece once to turn it.'); return; }
     }
     const k = turns.find(t => !board!.turned.has(t));
@@ -166,7 +166,7 @@ function useHint() {
   if (r && r.sol.length) {
     const m = r.sol[0];
     const turnNext = r.sol[1]?.k === 'turn' && r.sol[1].x === m.x && r.sol[1].y === m.y;
-    if (m.k === 'place') { rnd.hintCell = { x: m.x, y: m.y, ghost: turnNext ? 1 : 0 }; sel = m.t; buildTray(); hint(`Place a ${m.t === 'split' ? 'splitter' : 'mirror'} here${turnNext ? ', then tap it once to turn it' : ''}.`); }
+    if (m.k === 'place') { rnd.hintCell = { x: m.x, y: m.y, ghost: turnNext ? 1 : 0, t: m.t }; sel = m.t; buildTray(); hint(`Place a ${m.t === 'split' ? 'splitter' : 'mirror'} here${turnNext ? ', then tap it once to turn it' : ''}.`); }
     else { rnd.hintCell = { x: m.x, y: m.y, ghost: -1 }; hint(board.lv.movers?.length && statics(board.lv).rail[key(board.lv, m.x, m.y)] >= 0 ? 'Tap the highlighted mirror to slide it along its rail.' : 'Tap the highlighted piece to turn it.'); }
     return;
   }
@@ -247,7 +247,7 @@ window.addEventListener('keydown', e => {
   if (!board || !$('menu').hidden || !$('levels').hidden || !$('how').hidden) return;
   const lv = board.lv;
   const mv: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1], A: [-1, 0], D: [1, 0], W: [0, -1], S: [0, 1] };
-  if (mv[k]) { e.preventDefault(); const c = rnd.cursor ?? { x: Math.floor(lv.w / 2), y: Math.floor(lv.h / 2) }; if (rnd.cursor) { c.x = Math.max(0, Math.min(lv.w - 1, c.x + mv[k][0])); c.y = Math.max(0, Math.min(lv.h - 1, c.y + mv[k][1])); } rnd.cursor = { ...c }; return; }
+  if (mv[k]) { e.preventDefault(); const c = rnd.cursor ?? { x: Math.floor(lv.w / 2), y: Math.floor(lv.h / 2) }; { c.x = Math.max(0, Math.min(lv.w - 1, c.x + mv[k][0])); c.y = Math.max(0, Math.min(lv.h - 1, c.y + mv[k][1])); } rnd.cursor = { ...c }; return; }
   if ((k === ' ' || k === 'Enter') && rnd.cursor) { e.preventDefault(); tapCell(rnd.cursor.x, rnd.cursor.y); return; }
   if (k === '1' || k === '2') { const types = (['mirror', 'split'] as PieceType[]).filter(t => (lv.inv[t] ?? 0) > 0); const t = types[Number(k) - 1]; if (t) { sel = t; buildTray(); } return; }
   if (k === 'z' || k === 'Z' || k === 'Backspace') undo();
