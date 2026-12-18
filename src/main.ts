@@ -221,8 +221,12 @@ function tapCell(x: number, y: number) {
 function frame(now: number) {
   requestAnimationFrame(frame);
   const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
-  rnd.draw(board, tr, dt);
+  if (board) rnd.draw(board, tr, dt);
+  else { if (rnd.lv !== demo.lv) rnd.setLevel(demo.lv); rnd.draw(demo, demoTr, dt); }
 }
+// title screen backdrop: a solved level glowing behind the menu
+const demo = (() => { const l = LEVELS[Math.min(LEVELS.length - 1, 19)]; const b = newBoard(l); for (const m of l.sol) apply(b, m); return b; })();
+const demoTr = trace(demo);
 requestAnimationFrame(frame);
 
 // ---------------- input ----------------

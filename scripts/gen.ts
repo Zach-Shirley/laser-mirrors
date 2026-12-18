@@ -5,7 +5,7 @@
 // hardest by that score. Deterministic: the same seed always gives the same levels.
 // Usage: vite-node scripts/gen.ts [-- --check]
 import fs from 'node:fs';
-import { newBoard, trace, solved, placeable, key, DX, DY, statics, type Level, type PieceType, type Dir, type Cell } from '../src/engine';
+import { newBoard, trace, solved, placeable, key, DX, DY, statics, apply, type Level, type PieceType, type Dir, type Cell } from '../src/engine';
 import { measure } from '../src/solver';
 import { WORLDS } from '../src/worlds';
 
@@ -125,7 +125,7 @@ export function build(worlds = TIERS.length, per = PER) {
     const pool: { lv: Level; score: number; par: number }[] = [];
     const seenShape = new Set<string>();
     let tries = 0;
-    while (pool.length < per * 6 && tries++ < 4000) {
+    while (pool.length < per * 6 && tries++ < 20000) {
       const T = TIERS[wi][Math.min(TIERS[wi].length - 1, Math.floor(pool.length / (per * 1.5)))];
       const lv = candidate(`${wi + 1}-?`, T);
       if (!lv) continue;
@@ -135,6 +135,16 @@ export function build(worlds = TIERS.length, per = PER) {
       if (wi === 4 && !lv.fixed?.length) continue;
       let m; try { m = measure(lv); } catch { continue; }
       if (!m || m.par < 1) continue;
+      // the world's own mechanic must be part of the par solution
+      if (wi >= 1) {
+        const sb = newBoard(lv); for (const mv of m.sol) apply(sb, mv);
+        const st = trace(sb), S = statics(lv), cells = [...st.pathCells];
+        const ok = wi === 1 ? [...sb.placed.values()].some(p => p.t === 'split')
+          : wi === 2 ? cells.some(k => S.filter[k] >= 0)
+          : wi === 3 ? cells.some(k => S.portal[k] >= 0)
+          : sb.turned.size > 0;
+        if (!ok) continue;
+      }
       // the world's own mechanic must matter: dropping it must make the level unsolvable or costlier
       const sig = JSON.stringify([lv.w, lv.h, lv.emitters, lv.targets]);
       if (seenShape.has(sig)) continue; seenShape.add(sig);
