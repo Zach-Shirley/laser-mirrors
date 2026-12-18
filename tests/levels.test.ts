@@ -39,6 +39,17 @@ describe('World 8 needs its colour glass: with every glass turned to wall, par i
   });
 });
 
+describe('6-9 needs both prisms', () => {
+  it('each prism, turned to wall, puts par out of reach', () => {
+    const lv = LEVELS.find(l => l.id === '6-9')!;
+    expect(lv.prisms!.length).toBe(2);
+    lv.prisms!.forEach((p, j) => {
+      const w: Level = JSON.parse(JSON.stringify(lv)); w.prisms = w.prisms!.filter((_, k) => k !== j); w.walls = [...w.walls, { x: p.x, y: p.y }];
+      expect(solve(w, { maxCost: lv.par })).toBeNull();
+    });
+  });
+});
+
 describe('engine', () => {
   const lv: Level = { id: 't', name: 't', w: 5, h: 5, walls: [], emitters: [{ x: 0, y: 2, d: 0, c: 7 }], targets: [{ x: 2, y: 0, c: 7 }], inv: { mirror: 1 }, par: 1, sol: [] };
   it('a "/" mirror turns a rightward beam upward', () => {
