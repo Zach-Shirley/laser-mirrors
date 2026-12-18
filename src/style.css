@@ -128,3 +128,11 @@ kbd { font-family: inherit; font-weight: 600; font-size: 12px; padding: 1px 6px;
   .tools { gap: 6px; }
 }
 .row2:has(> [hidden]) { grid-template-columns: 1fr; }
+
+/* win card shrunk to a bar so the lit board stays visible */
+.btn.ghost { background: transparent; border-color: transparent; color: var(--dim); min-height: 36px; font-size: 14px; }
+.won-bar { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9; display: flex; gap: 10px; align-items: center; width: min(calc(100% - 24px), 400px); }
+.won-bar .btn { flex: 1; margin: 0; }
+.won-stars { flex: none; padding: 0 16px; height: 48px; color: #ffd36a; font-size: 18px; letter-spacing: 2px; }
+.piece .key { font-style: normal; }
+@media (hover: none) { .piece .key { display: none; } }

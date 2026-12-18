@@ -67,7 +67,7 @@
           <li><b>Prisms</b> split white light: red goes straight on, green turns right, blue turns left.</li>
           <li>Mirrors on a <b>rail</b> slide to the next stop when tapped.</li>
           <li><b>Colour glass</b> reflects its own colours and lets the rest through. A tap turns it.</li>
-          <li>Every tap is a move. Solve in <b>par</b> moves or fewer for ★★★. A hint shows one good move but caps the level at ★★.</li>
+          <li>Every tap is a move, so a \ mirror takes two. Solve in <b>par</b> moves or fewer for ★★★. A hint shows one good move but caps the level at ★★.</li>
           <li>Keys: arrows or WASD move the cursor, <kbd>Space</kbd> taps, <kbd>1</kbd>/<kbd>2</kbd> pick a piece, <kbd>Z</kbd> undo, <kbd>R</kbd> reset, <kbd>H</kbd> hint, <kbd>Esc</kbd> pause.</li>
         </ul>
         <button class="btn primary" id="how-close" type="button">Got it</button>
@@ -95,8 +95,13 @@
         <p class="end-text" id="end-text"></p>
         <button class="btn primary" id="end-next" type="button">Next level</button>
         <div class="row2"><button class="btn" id="end-replay" type="button">Replay</button><button class="btn" id="end-levels" type="button">Levels</button></div>
+        <button class="btn ghost" id="end-view" type="button">See the board</button>
       </div>
     </section>
+    <div class="won-bar" id="won-bar" hidden>
+      <button class="pill won-stars" id="won-card" type="button" aria-label="Show result"></button>
+      <button class="btn primary" id="won-next" type="button">Next level</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

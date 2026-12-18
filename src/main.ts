@@ -30,6 +30,7 @@ const worldStars = (w: number) => LEVELS.slice(w * PER_WORLD, (w + 1) * PER_WORL
 const screens = ['menu', 'levels', 'how', 'paused', 'end'];
 function show(id: string | null) {
   for (const s of screens) $(s).hidden = s !== id;
+  $('won-bar').hidden = true;
   const playing = !!board && (id === null || id === 'paused' || id === 'end');
   $('hud').hidden = !playing; $('dock').hidden = !playing || id !== null;
   if (id === 'menu') { $('stars-total').textContent = `★ ${totalStars()}/${LEVELS.length * 3}`; $('play').textContent = Object.keys(save.best).length || save.cur?.h.length ? 'Continue' : 'Play'; }
@@ -146,6 +147,7 @@ function win() {
     $('end-next').textContent = last ? 'Levels' : 'Next level';
     $('end-levels').hidden = last;
     for (let k = 0; k < s; k++) setTimeout(() => audio.sfx('star'), 150 + k * 150);
+    $('won-card').textContent = '★'.repeat(s) + '☆'.repeat(3 - s); $('won-next').textContent = $('end-next').textContent!;
     show('end');
     setTimeout(() => $('end-next').focus({ preventScroll: true }), 50);
   }, 900);
@@ -207,7 +209,7 @@ function buildTray() {
     const left = (board!.lv.inv[t] ?? 0) - usedCount(board!, t);
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'piece'; b.setAttribute('aria-pressed', String(sel === t && types.length > 1));
-    b.innerHTML = `${ICON[t]}<span><b>×${left}</b><small>${t === 'mirror' ? 'Mirror' : 'Splitter'}${types.length > 1 ? ` · ${i + 1}` : ''}</small></span>`;
+    b.innerHTML = `${ICON[t]}<span><b>×${left}</b><small>${t === 'mirror' ? 'Mirror' : 'Splitter'}${types.length > 1 ? `<i class="key"> · ${i + 1}</i>` : ''}</small></span>`;
     b.title = `${t === 'mirror' ? 'Mirror' : 'Splitter'} (${i + 1})`;
     b.disabled = left <= 0 && types.length === 1;
     b.onclick = () => { sel = t; audio.sfx('click'); buildTray(); };
@@ -251,6 +253,7 @@ window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   audio.unlock();
   const k = e.key;
+  if (!$('won-bar').hidden) { if (k === 'Enter' || k === ' ') { e.preventDefault(); $('won-next').click(); } else if (k === 'Escape') $('won-card').click(); return; }
   if (!$('end').hidden) { if (k === 'Enter' || k === ' ') { e.preventDefault(); $('end-next').click(); } else if (k === 'r' || k === 'R') $('end-replay').click(); return; }
   if (!$('paused').hidden) { if (k === 'Escape' || k === 'p' || k === 'P') resume(); return; }
   if (!$('how').hidden && k === 'Escape') { show('menu'); return; }
@@ -295,6 +298,9 @@ $('reset').onclick = () => reset();
 $('hint-btn').onclick = () => useHint();
 $('end-next').onclick = () => { if (idx < LEVELS.length - 1) start(idx + 1); else { tabWorld = worldCount - 1; board = null; buildLevels(); show('levels'); } };
 $('end-replay').onclick = () => start(idx);
+$('end-view').onclick = () => { $('end').hidden = true; $('won-bar').hidden = false; $('won-next').focus({ preventScroll: true }); };
+$('won-card').onclick = () => { $('won-bar').hidden = true; $('end').hidden = false; $('end-next').focus({ preventScroll: true }); };
+$('won-next').onclick = () => $('end-next').click();
 $('end-levels').onclick = () => { tabWorld = Math.floor(idx / PER_WORLD); board = null; tr = null; buildLevels(); show('levels'); };
 show('menu');
 

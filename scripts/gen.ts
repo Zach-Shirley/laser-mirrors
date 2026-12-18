@@ -10,13 +10,14 @@ import { measure } from '../src/solver';
 import { WORLDS } from '../src/worlds';
 
 let seed = 20261218;
+export const setSeed = (n: number) => { seed = n; };
 const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
 const ri = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
 const pick = <T>(a: T[]) => a[Math.floor(rnd() * a.length)];
 
 export interface Tier { w: [number, number]; h: [number, number]; walls: [number, number]; emitters: [number, number]; pieces: [number, number]; split: [number, number]; crystals: [number, number]; filters: [number, number]; colors: boolean; spare: number; portals?: number; rot?: [number, number]; prisms?: [number, number]; movers?: [number, number]; dichro?: [number, number] }
 
-function candidate(id: string, T: Tier): Level | null {
+export function candidate(id: string, T: Tier): Level | null {
   const w = ri(...T.w), h = ri(...T.h);
   const lv: Level = { id, name: '', w, h, walls: [], emitters: [], targets: [], inv: {}, par: 0, sol: [] };
   const used = new Set<number>();
@@ -142,7 +143,7 @@ const NAMES = [
 
 // tiers per world, from easiest to hardest; candidates are drawn from all tiers, then picked by score
 const T0: Tier = { w: [5, 6], h: [5, 7], walls: [0.04, 0.1], emitters: [1, 1], pieces: [1, 2], split: [0, 0], crystals: [0, 0], filters: [0, 0], colors: false, spare: 0 };
-const TIERS: Tier[][] = [
+export const TIERS: Tier[][] = [
   [T0, { ...T0, w: [6, 7], h: [6, 8], pieces: [2, 3] }, { ...T0, w: [6, 7], h: [7, 9], pieces: [3, 4], walls: [0.08, 0.16], crystals: [0, 2], emitters: [1, 2] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], walls: [0.1, 0.18], crystals: [1, 3], emitters: [1, 2], spare: 1 }],
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], split: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], split: [1, 1], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 4], split: [1, 2], crystals: [1, 2], walls: [0.08, 0.16] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [4, 5], split: [1, 2], crystals: [1, 3], walls: [0.1, 0.18], emitters: [1, 2], spare: 1 }],
   [{ ...T0, w: [5, 6], h: [6, 7], pieces: [1, 2], colors: true, filters: [1, 1] }, { ...T0, w: [6, 7], h: [7, 8], pieces: [2, 3], colors: true, filters: [1, 2], emitters: [1, 2] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 4], split: [0, 1], colors: true, filters: [1, 3], emitters: [2, 2], crystals: [0, 1] }, { ...T0, w: [7, 7], h: [8, 9], pieces: [3, 5], split: [1, 2], colors: true, filters: [2, 3], emitters: [2, 3], crystals: [0, 2], walls: [0.08, 0.16] }],
@@ -229,7 +230,7 @@ export function build(worlds = TIERS.length, per = PER) {
   return out;
 }
 
-{
+if (!process.env.GEN_LIB) {
   const worlds = Number(process.argv.slice(2).find(a => /^\d+$/.test(a)) ?? 3);
   const levels = build(worlds);
   fs.writeFileSync('src/levels.json', '[\n' + levels.map(l => JSON.stringify(l)).join(',\n') + '\n]\n');
