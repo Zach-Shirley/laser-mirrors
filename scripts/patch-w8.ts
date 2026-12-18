@@ -1,5 +1,6 @@
 // v1.8 World 8 replacements (ids, names and hints kept so stars carry over):
 //   8-2: a real step up from 8-1; the colour glass must reflect light in the shortest solution (8-3 search found none, kept)
+//   v1.8.1 (tester pass): 8-9 replaced (glass required), glass the solution never touches removed (ONLY=8-9b,prune,order)
 //   8-7: two targets, par 4-5, and every piece of glass the beam meets reflects part of it;
 //   then 8-2..8-9 are put in rising score order (ONLY=order runs just that step)
 // Each replacement is solved exactly; par, solution and metrics come from the solver.
@@ -24,6 +25,14 @@ function glassUse(lv: Level, m: M) {
   }).filter(u => u.r || u.p);
 }
 
+function noGlassPar(lv: Level) {
+  const g = (lv.fixed ?? []).filter(f => f.c); if (!g.length) return null;
+  const w: Level = JSON.parse(JSON.stringify(lv)); w.fixed = (w.fixed ?? []).filter(f => !f.c); if (!w.fixed.length) delete w.fixed;
+  w.walls = [...w.walls, ...g.map(f => ({ x: f.x, y: f.y }))];
+  return measure(w)?.par ?? null;
+}
+const needsGlass = (lv: Level, par: number) => { const p = noGlassPar(lv); return p === null || p > par; };
+
 function find(tiers: number[], ok: (lv: Level, m: M) => boolean, budgetMs: number) {
   const t0 = Date.now(); let n = 0;
   while (Date.now() - t0 < budgetMs) {
@@ -45,6 +54,22 @@ if (want('8-7')) { console.error('8-7'); put('8-7', find([2, 3], (lv, m) => {
   if (![4, 5].includes(m.par) || m.score < 12 || m.score > 14.5 || lv.targets.length < 2 || !lv.targets.some(q => q.c !== 7)) return false;
   const u = glassUse(lv, m); return u.length > 0 && u.every(x => x.r);
 }, 900_000)); }
+// v1.8.1 (tester pass): 8-9 could be won at par without touching glass; find one where glass is required
+if (want('8-9b')) { console.error('8-9b'); put('8-9', find([3, 2], (lv, m) => {
+  if (m.par !== 6 || m.score < 14 || m.score > 22 || !lv.targets.some(q => q.c !== 7)) return false;
+  return glassUse(lv, m).some(u => u.r) && needsGlass(lv, m.par);
+}, 900_000)); }
+// v1.8.1: remove glass the stored solution never touches, if par stays and glass is still required
+if (want('prune')) for (const lv of L.filter(l => l.id.startsWith('8-'))) {
+  const b = newBoard(lv); for (const mv of lv.sol!) apply(b, mv); const t = trace(b);
+  const idle = (lv.fixed ?? []).filter(f => f.c && !t.hitPieces.has(f.y * lv.w + f.x));
+  if (!idle.length) continue;
+  const c: Level = JSON.parse(JSON.stringify(lv)); c.fixed = c.fixed!.filter(f => !idle.some(g => g.x === f.x && g.y === f.y)); if (!c.fixed.length) delete c.fixed;
+  const m = measure(c);
+  if (!m || m.par !== lv.par || !needsGlass(c, m.par)) { console.error(`  ${lv.id}: kept idle glass (par ${m?.par})`); continue; }
+  c.sol = m.sol; c.metrics = { nodes: m.nodes, solutions: m.solutions, pieces: m.pieces, score: +m.score.toFixed(2) };
+  L[L.indexOf(lv)] = c; console.error(`  ${lv.id}: removed ${idle.length} idle glass, score ${lv.metrics!.score} -> ${c.metrics.score}`);
+}
 // World 8 slots 8-2..8-9 hold their levels in rising score order; ids, names and hints stay with the slot
 if (want('order')) {
   const ids = ['8-2', '8-3', '8-4', '8-5', '8-6', '8-7', '8-8', '8-9'], slots = ids.map(at), lv = slots.map(i => L[i]);

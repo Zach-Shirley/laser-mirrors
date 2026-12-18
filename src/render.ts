@@ -84,8 +84,13 @@ export class Renderer {
     // filters (glass) and portals under the beams
     for (const f of lv.filters ?? []) {
       const px = this.ox + f.x * C, py = this.oy + f.y * C;
-      rr(cx, px + 5, py + 5, C - 10, C - 10, C * 0.12); cx.fillStyle = rgba(COLOR[f.c], 0.22); cx.fill(); cx.strokeStyle = rgba(COLOR[f.c], 0.8); cx.lineWidth = 2; cx.stroke();
-      cx.fillStyle = rgba(COLOR[f.c], 0.5); cx.fillRect(px + 8, py + 8, C * 0.22, 3);
+      // a hatched pane with a dashed rim, so it reads as see-through glass rather than a round target
+      rr(cx, px + 5, py + 5, C - 10, C - 10, C * 0.08); cx.fillStyle = rgba(COLOR[f.c], 0.14); cx.fill();
+      cx.save(); cx.clip();
+      cx.strokeStyle = rgba(COLOR[f.c], 0.45); cx.lineWidth = 1.5; cx.beginPath();
+      for (let k = -1; k <= 4; k++) { const o = k * C * 0.22; cx.moveTo(px + o, py + C); cx.lineTo(px + o + C, py); }
+      cx.stroke(); cx.restore();
+      rr(cx, px + 5, py + 5, C - 10, C - 10, C * 0.08); cx.setLineDash([4, 3]); cx.strokeStyle = rgba(COLOR[f.c], 0.85); cx.lineWidth = 1.5; cx.stroke(); cx.setLineDash([]);
     }
     (lv.portals ?? []).forEach(p => {
       const x = this.cc(p.x), y = this.cr(p.y), c = PORTAL[p.p % PORTAL.length];

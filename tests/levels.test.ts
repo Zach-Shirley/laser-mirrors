@@ -31,6 +31,14 @@ describe('par is the true minimum (solver re-run)', () => {
   });
 });
 
+describe('World 8 needs its colour glass: with every glass turned to wall, par is out of reach', () => {
+  for (const lv of LEVELS.filter(l => l.id.startsWith('8-'))) it(lv.id, () => {
+    const w: Level = JSON.parse(JSON.stringify(lv)), g = (w.fixed ?? []).filter(f => f.c);
+    w.fixed = (w.fixed ?? []).filter(f => !f.c); w.walls = [...w.walls, ...g.map(f => ({ x: f.x, y: f.y }))];
+    expect(solve(w, { maxCost: lv.par }), lv.id).toBeNull();
+  });
+});
+
 describe('engine', () => {
   const lv: Level = { id: 't', name: 't', w: 5, h: 5, walls: [], emitters: [{ x: 0, y: 2, d: 0, c: 7 }], targets: [{ x: 2, y: 0, c: 7 }], inv: { mirror: 1 }, par: 1, sol: [] };
   it('a "/" mirror turns a rightward beam upward', () => {

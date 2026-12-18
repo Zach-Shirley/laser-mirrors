@@ -65,10 +65,11 @@ function buildLevels() {
 }
 
 function hint(text: string, ms = 3800) {
-  const h = $('hint'); h.textContent = text; h.classList.add('show');
-  clearTimeout(hintTimer); hintTimer = window.setTimeout(() => h.classList.remove('show'), ms);
+  const h = $('hint'); h.textContent = text; h.classList.add('show'); h.removeAttribute('aria-hidden');
+  clearTimeout(hintTimer); hintTimer = window.setTimeout(hideHint, ms);
 }
-function hideHint() { clearTimeout(hintTimer); $('hint').classList.remove('show'); }
+// hidden toasts keep their text for the fade-out, so also hide them from screen readers
+function hideHint() { clearTimeout(hintTimer); const h = $('hint'); h.classList.remove('show'); h.setAttribute('aria-hidden', 'true'); }
 
 // ---------------- play ----------------
 function start(i: number) {
@@ -88,7 +89,9 @@ function start(i: number) {
   retrace(); buildTray(); updateHud();
   show(null);
   audio.unlock();
-  if (lv.hint && !isDone(i)) hint(lv.hint, 6500); else hideHint();
+  if (lv.hint && !isDone(i)) hint(lv.hint, 6500);
+  else if (tr!.litCrystal.some(Boolean) && !history.length) hint('A crystal starts lit: move the beam off it.', 4000);
+  else hideHint();
 }
 
 function saveCur() { if (board && !won) { save.cur = { id: board.lv.id, h: [...history], hint: hintUsed }; persist(); } }
