@@ -107,6 +107,18 @@ export class Renderer {
       cx.restore();
     }
     this.beams(tr);
+    // rails: mark the stop the mirror slides to next (drawn over the beams so it stays visible)
+    if (b) (lv.movers ?? []).forEach((m, i) => {
+      const cur = m.cells[b.mpos[i] ?? 0], nx = m.cells[((b.mpos[i] ?? 0) + 1) % m.cells.length];
+      const x = this.cc(nx.x), y = this.cr(nx.y), a = Math.atan2(nx.y - cur.y, nx.x - cur.x), wob = 0.5 + 0.5 * Math.sin(this.t * 4);
+      cx.save(); cx.strokeStyle = `rgba(255,205,120,${0.55 + 0.35 * wob})`; cx.lineWidth = 2; cx.setLineDash([3, 3]);
+      cx.beginPath(); cx.arc(x, y, C * 0.24, 0, 7); cx.stroke(); cx.setLineDash([]);
+      // arrowhead on the ring's far side, pointing the way the mirror travels, with a dark edge so beams don't hide it
+      cx.translate(x, y); cx.rotate(a); cx.translate(C * 0.24, 0); const k = C * 0.12;
+      cx.beginPath(); cx.moveTo(k, 0); cx.lineTo(-k * 0.5, -k * 0.85); cx.lineTo(-k * 0.5, k * 0.85); cx.closePath();
+      cx.fillStyle = '#ffd98a'; cx.fill(); cx.strokeStyle = 'rgba(10,14,30,0.9)'; cx.lineWidth = 1.5; cx.stroke();
+      cx.restore();
+    });
     // prisms: glass triangles with a rainbow edge
     for (const p of lv.prisms ?? []) {
       const x = this.cc(p.x), y = this.cr(p.y), r = C * 0.34;

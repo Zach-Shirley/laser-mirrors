@@ -90,7 +90,7 @@ function start(i: number) {
   show(null);
   audio.unlock();
   if (lv.hint && !isDone(i)) hint(lv.hint, 6500);
-  else if (tr!.litCrystal.some(Boolean) && !history.length) hint('A crystal starts lit: move the beam off it.', 4000);
+  else if (tr!.litCrystal.some(Boolean) && !history.length) hint('A crystal starts lit: move the beam off it.', 6500);
   else hideHint();
 }
 

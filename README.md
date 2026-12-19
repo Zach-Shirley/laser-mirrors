@@ -6,7 +6,7 @@ Laser Mirrors is a grid puzzle game for phone and desktop. Lasers fire glowing b
 
 **Play it:** https://zach-shirley.github.io/laser-mirrors/
 
-**Status:** v1.9. 80 levels in 8 worlds. Every level is proven solvable by an exact solver, which also sets its par.
+**Status:** v1.9.1. 80 levels in 8 worlds. Every level is proven solvable by an exact solver, which also sets its par.
 
 ## How to play
 
